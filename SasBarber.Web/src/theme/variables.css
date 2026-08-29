@@ -1,0 +1,14 @@
+/**
+ * Ionic Dark Theme
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+/* @import "@ionic/angular/css/palettes/dark.system.css"; */
+/* Desativado de propósito: o SasBarber tem seu próprio sistema de tema claro/escuro
+   (ThemeService + [data-theme] em styles.scss). A paleta "system" do Ionic reage ao
+   tema do SISTEMA OPERACIONAL e sobrescrevia --ion-background-color por cima do
+   nosso, deixando a página com fundo preto mesmo estando no modo claro do app. */

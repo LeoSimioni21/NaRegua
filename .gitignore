@@ -1,0 +1,35 @@
+# --- Ferramentas locais (config do Claude Code, histórico de comandos com dado de
+# teste sensível — nunca deveria ir pro repo) ---
+.claude/
+
+# --- Segredos / config local — nunca commitar ---
+# Os .example ao lado (appsettings.json.example etc.) servem de modelo — copie e
+# preencha localmente. O padrão abaixo não bate neles (terminam em .example, não .json).
+Barber-API/BarberSaaS.API/appsettings.json
+Barber-API/BarberSaaS.API/appsettings.*.json
+.env
+.env.*
+*.pfx
+*.pem
+*.key
+
+# --- .NET ---
+**/bin/
+**/obj/
+**/out/
+*.user
+*.suo
+.vs/
+
+# --- Angular / Node ---
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+*.tsbuildinfo
+
+# --- Editor / SO ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

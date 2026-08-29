@@ -1,0 +1,167 @@
+<div class="modal-overlay" (click)="fechar.emit()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        @switch (modo()) {
+          @case ('entrar') { Entrar }
+          @case ('cadastrar') { Criar conta }
+          @case ('recuperar') { Recuperar senha }
+          @case ('completarCpf') { Só mais um passo }
+        }
+      </h3>
+      <button class="btn-fechar" (click)="fechar.emit()">
+        <app-icon name="x" [size]="16" />
+      </button>
+    </div>
+
+    @if (modo() === 'entrar' || modo() === 'cadastrar') {
+      @if (permiteCadastro) {
+        <div class="auth-tabs">
+          <button type="button" [class.active]="modo() === 'entrar'" (click)="mudarModo('entrar')">Já tenho conta</button>
+          <button type="button" [class.active]="modo() === 'cadastrar'" (click)="mudarModo('cadastrar')">Criar conta</button>
+        </div>
+      }
+
+      <div class="google-btn-wrap">
+        <div #googleBtn></div>
+      </div>
+
+      @if (googleDisponivel()) {
+        <div class="ou-separador"><span>ou</span></div>
+      }
+    }
+
+    @switch (modo()) {
+      @case ('entrar') {
+        <div class="form-field">
+          <label>E-mail</label>
+          <input type="email" [(ngModel)]="loginEmail" (keyup.enter)="entrar()" />
+        </div>
+        <div class="form-field">
+          <label>Senha</label>
+          <input type="password" [(ngModel)]="loginSenha" (keyup.enter)="entrar()" />
+        </div>
+
+        @if (erro()) {
+          <div class="msg-erro">{{ erro() }}</div>
+        }
+
+        <button class="btn btn-primary" style="width: 100%;" [disabled]="carregando()" (click)="entrar()">
+          {{ carregando() ? 'Entrando...' : 'Entrar' }}
+        </button>
+
+        <button type="button" class="link-recuperar" (click)="mudarModo('recuperar')">Esqueci minha senha</button>
+      }
+      @case ('cadastrar') {
+        <div class="form-field">
+          <label>Nome completo</label>
+          <input type="text" [(ngModel)]="cadastroNome" />
+        </div>
+        <div class="form-field">
+          <label>E-mail</label>
+          <input type="email" [(ngModel)]="cadastroEmail" />
+        </div>
+        <div class="form-field">
+          <label>CPF</label>
+          <input type="text" [(ngModel)]="cadastroCpf" placeholder="000.000.000-00" />
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label>Senha</label>
+            <input type="password" [(ngModel)]="cadastroSenha" />
+          </div>
+          <div class="form-field">
+            <label>Confirmar senha</label>
+            <input type="password" [(ngModel)]="cadastroConfirmaSenha" />
+          </div>
+        </div>
+
+        @if (erro()) {
+          <div class="msg-erro">{{ erro() }}</div>
+        }
+
+        <button class="btn btn-primary" style="width: 100%;" [disabled]="carregando()" (click)="criarConta()">
+          {{ carregando() ? 'Criando conta...' : 'Criar conta e continuar' }}
+        </button>
+      }
+      @case ('completarCpf') {
+        <p class="msg-info">Falta só o CPF pra concluir seu cadastro (usado pra planos/pagamento).</p>
+        <div class="form-field">
+          <label>CPF</label>
+          <input
+            type="text"
+            [(ngModel)]="completarCpfValor"
+            placeholder="000.000.000-00"
+            (keyup.enter)="salvarCpfEContinuar()"
+          />
+        </div>
+
+        @if (erro()) {
+          <div class="msg-erro">{{ erro() }}</div>
+        }
+
+        <button class="btn btn-primary" style="width: 100%;" [disabled]="carregando()" (click)="salvarCpfEContinuar()">
+          {{ carregando() ? 'Salvando...' : 'Concluir' }}
+        </button>
+      }
+      @default {
+        @switch (etapaRecuperacao()) {
+          @case ('email') {
+            <p class="msg-info">Informe seu e-mail para receber um código de redefinição.</p>
+            <div class="form-field">
+              <label>E-mail</label>
+              <input type="email" [(ngModel)]="recuperacaoEmail" (keyup.enter)="enviarEmailRecuperacao()" />
+            </div>
+
+            @if (erro()) {
+              <div class="msg-erro">{{ erro() }}</div>
+            }
+
+            <button class="btn btn-primary" style="width: 100%;" [disabled]="carregando()" (click)="enviarEmailRecuperacao()">
+              {{ carregando() ? 'Enviando...' : 'Enviar código' }}
+            </button>
+          }
+          @case ('codigo') {
+            <p class="msg-info">Digite o código recebido e a nova senha.</p>
+            <div class="form-field">
+              <label>Código</label>
+              <input type="text" [(ngModel)]="recuperacaoCodigo" />
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label>Nova senha</label>
+                <input type="password" [(ngModel)]="recuperacaoNovaSenha" />
+              </div>
+              <div class="form-field">
+                <label>Confirmar senha</label>
+                <input type="password" [(ngModel)]="recuperacaoConfirmaSenha" />
+              </div>
+            </div>
+
+            @if (erro()) {
+              <div class="msg-erro">{{ erro() }}</div>
+            }
+
+            <button class="btn btn-primary" style="width: 100%;" [disabled]="carregando()" (click)="redefinirSenha()">
+              {{ carregando() ? 'Redefinindo...' : 'Redefinir senha' }}
+            </button>
+          }
+          @case ('sucesso') {
+            <div class="msg-sucesso">Senha redefinida com sucesso! Já pode entrar com a nova senha.</div>
+            <button class="btn btn-primary" style="width: 100%;" (click)="mudarModo('entrar')">Ir para o login</button>
+          }
+        }
+
+        @if (etapaRecuperacao() !== 'sucesso') {
+          <button type="button" class="link-recuperar" (click)="mudarModo('entrar')">Voltar para o login</button>
+        }
+      }
+    }
+
+    @if (textoContinuarSemLogin && (modo() === 'entrar' || modo() === 'cadastrar')) {
+      <button type="button" class="link-recuperar" (click)="continuarSemLogin.emit()">
+        {{ textoContinuarSemLogin }}
+      </button>
+    }
+  </div>
+</div>

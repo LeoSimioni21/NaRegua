@@ -1,0 +1,26 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "ConnectionStrings": {
+    "DefaultConnection": "server=YOUR_SERVER\\YOUR_INSTANCE; database=ProjetoSasBarber; trusted_connection=true; trustservercertificate=true"
+  },
+  "Cors": {
+    "AllowedOrigins": []
+  },
+  "Jwt": {
+    "Secret": "",
+    "ExpirationMinutes": 480
+  },
+  "Google": {
+    "ClientId": ""
+  },
+  "MercadoPago": {
+    "AccessToken": "",
+    "WebhookSecret": ""
+  },
+  "AllowedHosts": "*"
+}

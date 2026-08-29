@@ -1,0 +1,36 @@
+<aside class="sidebar" [class.open]="layoutService.sidebarOpen()">
+  <div class="brand">
+    <div class="brand-logo">
+      <app-icon name="scissors" [size]="18" />
+    </div>
+    <span class="brand-name">SasBarber</span>
+  </div>
+
+  <nav class="nav">
+    @for (item of navItems(); track item.path) {
+      <a
+        class="nav-item"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        (click)="onNavClick()"
+      >
+        <app-icon class="nav-icon" [name]="item.icon" [size]="18" />
+        <span class="nav-label">{{ item.label }}</span>
+      </a>
+    }
+
+    @if (ehCliente() && barbeariasVisitadas().length > 0) {
+      <span class="nav-secao-titulo">Minhas barbearias</span>
+      @for (b of barbeariasVisitadas(); track b.id) {
+        <a class="nav-item nav-item-sm" [routerLink]="['/barbearia', b.id]" (click)="onNavClick()">
+          <app-icon class="nav-icon" name="store" [size]="16" />
+          <span class="nav-label">{{ b.nome }}</span>
+        </a>
+      }
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    <span>SasBarber</span>
+  </div>
+</aside>

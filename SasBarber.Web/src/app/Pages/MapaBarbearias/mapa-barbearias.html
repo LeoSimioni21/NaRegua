@@ -1,0 +1,99 @@
+<div class="mapa-page">
+  <a routerLink="/autenticacao" class="voltar">
+    <app-icon name="chevron-left" [size]="16" /> Voltar
+  </a>
+
+  <header class="topo">
+    <div class="marca">
+      <span class="marca-icon"><app-icon name="scissors" [size]="18" /></span>
+      <span class="marca-texto">SasBarber</span>
+    </div>
+
+    <div class="topo-acoes">
+      <a routerLink="/cadastrar-barbearia" class="link-cadastro">
+        <app-icon name="store" [size]="14" /> Cadastrar barbearia
+      </a>
+
+      @if (authService.isAuthenticated()) {
+        <button type="button" class="btn btn-primary btn-sm" (click)="irParaPainel()">Meu painel</button>
+      } @else {
+        <button type="button" class="btn btn-primary btn-sm" (click)="abrirLogin()">Entrar</button>
+      }
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Encontre a barbearia ideal perto de você</h1>
+    <p>
+      Compare barbearias cadastradas na sua região, veja serviços e preços, e agende um horário em
+      poucos cliques — sem precisar ligar ou ir até lá.
+    </p>
+
+    <div class="hero-stats">
+      <div class="stat">
+        <strong>{{ filiais().length }}</strong>
+        <span>barbearias cadastradas</span>
+      </div>
+      <div class="stat">
+        <strong>{{ posicaoUsuario() ? 'Ativa' : 'Desligada' }}</strong>
+        <span>sua localização</span>
+      </div>
+      <div class="stat">
+        <strong>100%</strong>
+        <span>online, sem taxa pro cliente</span>
+      </div>
+    </div>
+  </section>
+
+  @if (geolocalizacaoNegada()) {
+    <div class="aviso-localizacao">
+      <app-icon name="map-pin" [size]="16" />
+      Não conseguimos acessar sua localização — mostrando todas as barbearias cadastradas.
+    </div>
+  }
+
+  <div class="mapa-layout">
+    <div class="mapa-canvas" #mapaEl></div>
+
+    <aside class="mapa-lista">
+      @if (carregando()) {
+        <div class="lista-estado">Carregando barbearias...</div>
+      } @else if (erro()) {
+        <div class="lista-estado">
+          <app-icon name="cloud-off" [size]="20" />
+          <p>Não foi possível carregar as barbearias.</p>
+        </div>
+      } @else if (filiaisOrdenadas().length === 0) {
+        <div class="lista-estado">
+          <app-icon name="store" [size]="20" />
+          <p>Nenhuma barbearia cadastrada ainda.</p>
+          <a routerLink="/cadastrar-barbearia" class="btn btn-secondary btn-sm">Cadastrar a primeira</a>
+        </div>
+      } @else {
+        @for (filial of filiaisOrdenadas(); track filial.id) {
+          <button type="button" class="filial-card" (click)="centralizarEm(filial)">
+            <div class="filial-card-info">
+              <h3>
+                {{ filial.name }}
+                @if (filial.integrationType === 'Externa') {
+                  <span class="badge-externa">agenda externa</span>
+                }
+              </h3>
+              <p>{{ filial.address }}</p>
+              @if (filial.distanciaKm !== null) {
+                <span class="distancia">{{ filial.distanciaKm | number: '1.1-1' }} km</span>
+              }
+            </div>
+            <a class="btn btn-secondary btn-sm" [routerLink]="['/barbearia', filial.id]" (click)="$event.stopPropagation()">
+              Ver
+            </a>
+          </button>
+        }
+      }
+    </aside>
+  </div>
+</div>
+
+@if (mostrarAuthModal()) {
+  <app-auth-modal (fechar)="mostrarAuthModal.set(false)" (autenticado)="aoAutenticar()" />
+}

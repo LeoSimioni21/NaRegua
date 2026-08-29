@@ -1,0 +1,14 @@
+<div class="shell">
+  @if (layoutService.sidebarOpen()) {
+    <div class="sidebar-backdrop" (click)="closeSidebar()"></div>
+  }
+
+  <app-sidebar />
+
+  <div class="shell-main">
+    <app-topbar />
+    <main class="shell-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

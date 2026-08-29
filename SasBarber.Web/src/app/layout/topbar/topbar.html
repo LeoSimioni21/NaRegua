@@ -1,0 +1,52 @@
+<header class="topbar">
+  <button class="menu-btn" (click)="toggleSidebar()" aria-label="Alternar menu">
+    <app-icon [name]="layoutService.sidebarOpen() ? 'x' : 'menu'" [size]="20" />
+  </button>
+
+  <div class="topbar-title">{{ titulo() }}</div>
+
+  <div class="user-menu">
+    <button class="user-btn" (click)="toggleMenu()">
+      <span class="avatar">{{ iniciais(currentUser()?.name) }}</span>
+      <span class="user-info">
+        <span class="user-name">{{ currentUser()?.name ?? 'Usuário' }}</span>
+        <span class="user-role">{{ currentUser()?.role ?? '' }}</span>
+      </span>
+      <app-icon class="chevron" name="chevron-down" [size]="16" />
+    </button>
+
+    @if (menuAberto()) {
+      <div class="backdrop" (click)="fecharMenu()"></div>
+      <div class="dropdown">
+        @if (currentUser()?.role === 'Admin' && minhasFiliais().length > 0) {
+          <div class="dropdown-section-label">Suas barbearias</div>
+          @for (f of minhasFiliais(); track f.id) {
+            <button
+              type="button"
+              class="dropdown-item"
+              [class.active]="f.id === currentUser()?.filialId"
+              [disabled]="trocandoFilial()"
+              (click)="trocarFilial(f.id)"
+            >
+              <app-icon name="store" [size]="16" />
+              {{ f.name }}
+            </button>
+          }
+          <a class="dropdown-item" routerLink="/adicionar-barbearia" (click)="fecharMenu()">
+            <app-icon name="plus" [size]="16" />
+            Adicionar barbearia
+          </a>
+          <div class="dropdown-divider"></div>
+        }
+        <a class="dropdown-item" routerLink="/configuracoes" (click)="fecharMenu()">
+          <app-icon name="settings" [size]="16" />
+          Configurações
+        </a>
+        <button class="dropdown-item danger" (click)="sair()">
+          <app-icon name="log-out" [size]="16" />
+          Sair
+        </button>
+      </div>
+    }
+  </div>
+</header>

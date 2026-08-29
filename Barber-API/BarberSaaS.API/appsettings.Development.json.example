@@ -1,0 +1,22 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "Cors": {
+    "AllowedOrigins": [ "http://localhost:4200", "http://localhost:8100" ]
+  },
+  "Jwt": {
+    "Secret": "SUBSTITUA_POR_UMA_CHAVE_ALEATORIA_COM_PELO_MENOS_32_CARACTERES",
+    "ExpirationMinutes": 480
+  },
+  "Google": {
+    "ClientId": "SEU_GOOGLE_OAUTH_CLIENT_ID"
+  },
+  "MercadoPago": {
+    "AccessToken": "",
+    "WebhookSecret": ""
+  }
+}

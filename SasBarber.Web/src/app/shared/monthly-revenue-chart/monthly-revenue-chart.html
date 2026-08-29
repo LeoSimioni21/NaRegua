@@ -1,0 +1,104 @@
+<div class="revenue-chart">
+  <div class="revenue-chart-header">
+    <div>
+      <h3>Faturamento mensal</h3>
+      <p class="revenue-chart-subtitle">Últimos 12 meses</p>
+    </div>
+    @if (points().length > 0) {
+      <button class="btn btn-ghost btn-sm" (click)="toggleView()">
+        {{ viewMode() === 'chart' ? 'Ver tabela' : 'Ver gráfico' }}
+      </button>
+    }
+  </div>
+
+  @if (points().length === 0 || semFaturamento()) {
+    <div class="empty-state">
+      <p>Sem faturamento pago nos últimos 12 meses.</p>
+    </div>
+  } @else if (viewMode() === 'chart') {
+    <div class="revenue-chart-svg-wrap">
+      <svg
+        [attr.viewBox]="'0 0 ' + largura + ' ' + altura"
+        class="revenue-svg"
+        role="img"
+        [attr.aria-label]="'Faturamento mensal nos últimos 12 meses, de ' + points()[0].label + ' a ' + points()[points().length - 1].label"
+      >
+        <defs>
+          <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.16" />
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+
+        @for (tick of ticksY(); track tick.valor) {
+          <line class="revenue-grid" [attr.x1]="margem.left" [attr.x2]="largura - margem.right" [attr.y1]="tick.y" [attr.y2]="tick.y" />
+          <text class="revenue-axis-label" [attr.x]="margem.left - 8" [attr.y]="tick.y" text-anchor="end" dominant-baseline="middle">
+            {{ tick.label }}
+          </text>
+        }
+
+        <path class="revenue-area" [attr.d]="areaPath()" />
+        <path class="revenue-line" [attr.d]="linhaPath()" />
+
+        @for (p of pontos(); track p.label; let i = $index) {
+          @if (mostrarRotuloX(i, pontos().length)) {
+            <text class="revenue-x-label" [attr.x]="p.x" [attr.y]="altura - 6" text-anchor="middle">{{ p.label }}</text>
+          }
+        }
+
+        @if (ultimoPonto(); as ultimo) {
+          <circle class="revenue-end-dot" [attr.cx]="ultimo.x" [attr.cy]="ultimo.y" r="4" />
+        }
+
+        @if (pontoAtivo(); as ativo) {
+          <line class="revenue-crosshair" [attr.x1]="ativo.x" [attr.x2]="ativo.x" [attr.y1]="margem.top" [attr.y2]="altura - margem.bottom" />
+          <circle class="revenue-hover-dot" [attr.cx]="ativo.x" [attr.cy]="ativo.y" r="4" />
+        }
+
+        @for (faixa of faixas(); track faixa.indice) {
+          <rect
+            class="revenue-hit-area"
+            [attr.x]="faixa.inicio"
+            [attr.y]="margem.top"
+            [attr.width]="faixa.largura"
+            [attr.height]="alturaUtil"
+            tabindex="0"
+            role="img"
+            [attr.aria-label]="pontos()[faixa.indice].label + ': ' + (pontos()[faixa.indice].total | currency: 'BRL')"
+            (pointerenter)="aoMoverPonteiro(faixa.indice)"
+            (pointermove)="aoMoverPonteiro(faixa.indice)"
+            (pointerleave)="aoSairPonteiro()"
+            (focus)="aoMoverPonteiro(faixa.indice)"
+            (blur)="aoSairPonteiro()"
+          />
+        }
+      </svg>
+
+      @if (pontoAtivo(); as ativo) {
+        <div class="revenue-tooltip" [style.left.%]="(ativo.x / largura) * 100" [style.top.%]="(ativo.y / altura) * 100">
+          <strong>{{ ativo.total | currency: 'BRL' }}</strong>
+          <span>{{ ativo.label }}</span>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mês</th>
+            <th>Faturamento</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of points(); track p.label) {
+            <tr>
+              <td>{{ p.label }}</td>
+              <td>{{ p.total | currency: 'BRL' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

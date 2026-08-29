@@ -1,0 +1,28 @@
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  // Sem isso o Grid estica cada card pra altura do mais alto da linha (padrão é
+  // stretch) — "Meus dados"/"Alterar senha" têm mais campos que os outros e sobrava
+  // um vazio enorme embaixo dos cards menores.
+  align-items: start;
+}
+
+.settings-card {
+  padding: 24px 26px;
+
+  @media (max-width: 480px) {
+    padding: 18px 16px;
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+
+  input:disabled {
+    background: var(--color-bg);
+    color: var(--color-text-muted);
+  }
+}

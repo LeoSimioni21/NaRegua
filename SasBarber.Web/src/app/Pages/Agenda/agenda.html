@@ -1,0 +1,289 @@
+<div class="page">
+  <a routerLink="/dashboard" class="voltar">
+    <app-icon name="chevron-left" [size]="16" /> Voltar
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1>Agenda</h1>
+      <p>Gerencie os agendamentos da barbearia.</p>
+    </div>
+    <button class="btn btn-primary" (click)="abrirModal()">
+      <app-icon name="plus" [size]="16" />
+      Novo agendamento
+    </button>
+  </div>
+
+  <div class="card filters">
+    <div class="form-field">
+      <label>De</label>
+      <input type="date" [(ngModel)]="filtroDataDe" (ngModelChange)="aplicarFiltros()" />
+    </div>
+    <div class="form-field">
+      <label>Até</label>
+      <input type="date" [(ngModel)]="filtroDataAte" (ngModelChange)="aplicarFiltros()" />
+    </div>
+    <div class="form-field">
+      <label>Profissional</label>
+      <select
+        [ngModel]="filtroBarbeiro()"
+        (ngModelChange)="filtroBarbeiro.set($event); aplicarFiltros()"
+      >
+        <option [ngValue]="null">Todos</option>
+        @for (b of barbeiros(); track b.id) {
+          <option [ngValue]="b.id">{{ b.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="form-field">
+      <label>Status</label>
+      <select
+        [ngModel]="filtroStatus()"
+        (ngModelChange)="filtroStatus.set($event); aplicarFiltros()"
+      >
+        <option [ngValue]="null">Todos</option>
+        @for (s of statusOptions; track s) {
+          <option [ngValue]="s">{{ s }}</option>
+        }
+      </select>
+    </div>
+    <div class="filters-totals">
+      <div class="filters-total">
+        <span class="stat-label">Total agendado</span>
+        <span class="stat-value">{{ totalAgendado() | currency: 'BRL' }}</span>
+      </div>
+      <div class="filters-total">
+        <span class="stat-label">Recebido</span>
+        <span class="stat-value stat-value-success">{{ totalRecebido() | currency: 'BRL' }}</span>
+      </div>
+    </div>
+  </div>
+
+  @if (carregando()) {
+    <div class="card empty-state">Carregando agendamentos...</div>
+  } @else if (erro()) {
+    <div class="card empty-state">
+      <div class="empty-icon"><app-icon name="cloud-off" [size]="24" /></div>
+      <p>Não foi possível carregar a agenda.</p>
+      <p style="font-size: 0.8rem; margin-top: 6px;">
+        Endpoint <code>GET /schedulings</code> ainda não disponível na API.
+      </p>
+      <button class="btn btn-secondary btn-sm" style="margin-top: 16px;" (click)="carregarAgendamentos()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (agendamentos().length === 0) {
+    <div class="card empty-state">
+      <div class="empty-icon"><app-icon name="search-x" [size]="22" /></div>
+      <p>Nenhum agendamento encontrado para este filtro.</p>
+    </div>
+  } @else {
+    <div class="card table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Horário</th>
+            <th>Cliente</th>
+            <th>Profissional</th>
+            <th>Serviço</th>
+            <th>Valor</th>
+            <th>Status</th>
+            <th>Pagamento</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of agendamentos(); track item.id) {
+            <tr>
+              <td>{{ item.startTime | date: 'dd/MM HH:mm' }}</td>
+              <td>{{ item.clientName }}</td>
+              <td>{{ item.barberName }}</td>
+              <td>{{ item.serviceName }}</td>
+              <td>{{ item.priceCharged | currency: 'BRL' }}</td>
+              <td><app-status-badge [status]="item.status" /></td>
+              <td>
+                <span class="badge" [class]="item.paymentStatus === 'Paid' ? 'badge-success' : 'badge-warning'">
+                  {{ item.paymentStatus === 'Paid' ? 'Pago' : 'Pendente' }}
+                </span>
+              </td>
+              <td>
+                <div class="row-actions">
+                  @if (item.status === 'Pending') {
+                    <button class="btn btn-ghost btn-sm" (click)="mudarStatus(item, 'Confirmed')">Confirmar</button>
+                  }
+                  @if (item.status === 'Confirmed') {
+                    <button class="btn btn-ghost btn-sm" (click)="mudarStatus(item, 'Completed')">Concluir</button>
+                  }
+                  @if (item.status !== 'Cancelled' && item.status !== 'Completed') {
+                    <button class="btn btn-ghost btn-sm" (click)="mudarStatus(item, 'Cancelled')">Cancelar</button>
+                  }
+                  @if (item.paymentStatus === 'Unpaid' && item.status !== 'Cancelled') {
+                    <button class="btn btn-secondary btn-sm" (click)="abrirPagamento(item)">
+                      <app-icon name="wallet" [size]="14" /> Receber
+                    </button>
+                  }
+                  <button class="btn btn-danger btn-sm" (click)="excluir(item)">
+                    <app-icon name="trash" [size]="14" /> Excluir
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (totalPaginas() > 1) {
+      <div class="pagination">
+        <button
+          class="btn btn-secondary btn-sm"
+          [disabled]="paginaAtual() === 1"
+          (click)="irParaPagina(paginaAtual() - 1)"
+        >
+          <app-icon name="chevron-left" [size]="14" /> Anterior
+        </button>
+        <span class="pagination-info">
+          Página {{ paginaAtual() }} de {{ totalPaginas() }} · {{ totalRegistros() }} registros
+        </span>
+        <button
+          class="btn btn-secondary btn-sm"
+          [disabled]="paginaAtual() === totalPaginas()"
+          (click)="irParaPagina(paginaAtual() + 1)"
+        >
+          Próxima <app-icon name="chevron-right" [size]="14" />
+        </button>
+      </div>
+    }
+  }
+</div>
+
+@if (modalAberto()) {
+  <div class="modal-overlay" (click)="fecharModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Novo agendamento</h3>
+        <button class="btn-fechar" (click)="fecharModal()">✕</button>
+      </div>
+
+      <div class="form-field">
+        <label>Cliente</label>
+        <select [(ngModel)]="novoAgendamento.clientId">
+          <option [ngValue]="null" disabled>Selecione o cliente</option>
+          @for (c of clientes(); track c.id) {
+            <option [ngValue]="c.id">{{ c.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label>Profissional</label>
+        <select
+          [ngModel]="novoAgendamento.barberId"
+          (ngModelChange)="novoAgendamento.barberId = $event; aoMudarDisponibilidade()"
+        >
+          <option [ngValue]="null" disabled>Selecione o profissional</option>
+          @for (b of barbeiros(); track b.id) {
+            <option [ngValue]="b.id">{{ b.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label>Serviço</label>
+        <select
+          [ngModel]="novoAgendamento.serviceOfferId"
+          (ngModelChange)="novoAgendamento.serviceOfferId = $event; aoMudarDisponibilidade()"
+        >
+          <option [ngValue]="null" disabled>Selecione o serviço</option>
+          @for (s of servicos(); track s.id) {
+            <option [ngValue]="s.id">{{ s.name }} · {{ s.price | currency: 'BRL' }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label>Data</label>
+          <input
+            type="date"
+            [ngModel]="novoAgendamento.data"
+            (ngModelChange)="novoAgendamento.data = $event; aoMudarDisponibilidade()"
+          />
+        </div>
+        <div class="form-field">
+          <label>Hora</label>
+          @if (!novoAgendamento.barberId || !novoAgendamento.serviceOfferId || !novoAgendamento.data) {
+            <select disabled>
+              <option>Selecione profissional, serviço e data</option>
+            </select>
+          } @else if (carregandoHorarios()) {
+            <select disabled>
+              <option>Carregando horários...</option>
+            </select>
+          } @else if (horariosDisponiveis().length === 0) {
+            <select disabled>
+              <option>Nenhum horário disponível nesse dia</option>
+            </select>
+          } @else {
+            <select [(ngModel)]="novoAgendamento.hora">
+              <option value="" disabled>Selecione o horário</option>
+              @for (h of horariosDisponiveis(); track h) {
+                <option [ngValue]="h">{{ h }}</option>
+              }
+            </select>
+          }
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label>Observações</label>
+        <textarea rows="2" [(ngModel)]="novoAgendamento.notes"></textarea>
+      </div>
+
+      @if (erroModal()) {
+        <div class="msg-erro">{{ erroModal() }}</div>
+      }
+
+      <button class="btn btn-primary" style="width: 100%;" [disabled]="salvando()" (click)="salvarAgendamento()">
+        {{ salvando() ? 'Salvando...' : 'Salvar agendamento' }}
+      </button>
+    </div>
+  </div>
+}
+
+@if (agendamentoPagamento(); as item) {
+  <div class="modal-overlay" (click)="fecharPagamento()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Registrar pagamento</h3>
+        <button class="btn-fechar" (click)="fecharPagamento()">✕</button>
+      </div>
+
+      <p style="font-size: 0.9rem; color: var(--color-text-muted); margin-bottom: 16px;">
+        {{ item.clientName }} · {{ item.serviceName }} · {{ item.priceCharged | currency: 'BRL' }}
+      </p>
+
+      <div class="form-field">
+        <label>Forma de pagamento</label>
+        <select [ngModel]="metodoSelecionado()" (ngModelChange)="metodoSelecionado.set($event)">
+          @for (m of metodosPagamento; track m) {
+            <option [ngValue]="m">{{ m === 'Cartao' ? 'Cartão' : m }}</option>
+          }
+        </select>
+      </div>
+
+      @if (erroPagamento()) {
+        <div class="msg-erro">{{ erroPagamento() }}</div>
+      }
+
+      <button
+        class="btn btn-primary"
+        style="width: 100%;"
+        [disabled]="salvandoPagamento()"
+        (click)="confirmarPagamento()"
+      >
+        {{ salvandoPagamento() ? 'Registrando...' : 'Confirmar recebimento' }}
+      </button>
+    </div>
+  </div>
+}

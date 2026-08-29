@@ -1,0 +1,171 @@
+// Rampa ordinal validada (node scripts/validate_palette.js, skill dataviz):
+// light  #333f96,#3f51b5,#7c8ce0 — ALL CHECKS PASS (surface #ffffff)
+// dark   #d9dcf5,#7c8ce0,#5c6bc0 — ALL CHECKS PASS (surface #1b1e2e)
+// Mesma família de hue (indigo da marca), só os degraus mudam por modo.
+.abc-chart {
+  --classe-a: #333f96;
+  --classe-b: #3f51b5;
+  --classe-c: #7c8ce0;
+}
+
+:root[data-theme='dark'] .abc-chart {
+  --classe-a: #5c6bc0;
+  --classe-b: #7c8ce0;
+  --classe-c: #d9dcf5;
+}
+
+.abc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.abc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+
+  &.classe-a {
+    background: var(--classe-a);
+  }
+  &.classe-b {
+    background: var(--classe-b);
+  }
+  &.classe-c {
+    background: var(--classe-c);
+  }
+}
+
+.abc-bars {
+  display: flex;
+  flex-direction: column;
+  // Espaçador de superfície de 2px entre barras adjacentes (marks-and-anatomy).
+  gap: 2px;
+}
+
+.abc-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 3px 0;
+}
+
+.abc-row-label {
+  font-size: 0.82rem;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.abc-row-track {
+  background: var(--color-bg);
+  border-radius: 4px;
+  height: 20px;
+  overflow: hidden;
+}
+
+.abc-row-bar {
+  height: 100%;
+  // 4px arredondado na ponta (data-end), reto na base — cresce a partir da
+  // baseline (borda esquerda, já que a barra é horizontal).
+  border-radius: 0 4px 4px 0;
+  max-width: 100%;
+  transition: width 0.2s ease;
+
+  &.classe-a {
+    background: var(--classe-a);
+  }
+  &.classe-b {
+    background: var(--classe-b);
+  }
+  &.classe-c {
+    background: var(--classe-c);
+  }
+}
+
+.abc-row-value {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+  min-width: 88px;
+}
+
+.abc-row-cumulative {
+  font-size: 0.74rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  min-width: 68px;
+  text-align: right;
+}
+
+.badge-classe {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #fff;
+
+  &.classe-a {
+    background: var(--classe-a);
+  }
+  &.classe-b {
+    background: var(--classe-b);
+  }
+  &.classe-c {
+    background: var(--classe-c);
+  }
+}
+
+@media (max-width: 640px) {
+  .abc-row {
+    grid-template-columns: 90px 1fr;
+    grid-template-areas:
+      'label value'
+      'track track'
+      'cumulative cumulative';
+    row-gap: 4px;
+  }
+
+  .abc-row-label {
+    grid-area: label;
+  }
+  .abc-row-value {
+    grid-area: value;
+    text-align: right;
+  }
+  .abc-row-track {
+    grid-area: track;
+  }
+  .abc-row-cumulative {
+    grid-area: cumulative;
+    text-align: left;
+  }
+}

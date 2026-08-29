@@ -1,0 +1,157 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.sidebar {
+  // Sidebar sempre escura — independente do modo claro/escuro que o resto do app segue
+  // (toggle em Configurações). Redefine os tokens --color-sidebar-* aqui dentro: como
+  // custom property resolve pelo ancestral mais próximo, todo o resto do arquivo que já usa
+  // var(--color-sidebar-bg) etc. passa a pegar esses valores fixos em vez dos ligados ao tema.
+  --color-sidebar-bg: #111318;
+  --color-sidebar-bg-hover: #1c1f26;
+  --color-sidebar-bg-active: #232730;
+  --color-sidebar-text: #94a3b8;
+  --color-sidebar-text-active: #ffffff;
+  --color-sidebar-border: rgba(255, 255, 255, 0.06);
+
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(var(--sidebar-width), 82vw);
+  background: var(--color-sidebar-bg);
+  border-right: 1px solid var(--color-sidebar-border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+  z-index: 50;
+  overflow-y: auto;
+
+  &.open {
+    transform: translateX(0);
+  }
+}
+
+// A partir daqui a sidebar deixa de ser um drawer flutuante e passa a
+// empurrar/recolher o conteúdo, como um rail fixo de verdade.
+@media (min-width: 1024px) {
+  .sidebar {
+    position: relative;
+    // top/bottom só esticam o elemento quando position é fixed/absolute — em
+    // position:relative eles não fazem nada, então sem height explícita a
+    // sidebar encolhe pro tamanho do conteúdo (o bug do "cortado").
+    top: auto;
+    bottom: auto;
+    height: 100%;
+    width: var(--sidebar-width);
+    transform: none;
+    transition: margin-left 0.2s ease;
+
+    &:not(.open) {
+      margin-left: calc(-1 * var(--sidebar-width));
+    }
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 24px;
+
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    color: var(--color-sidebar-text-active);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+  }
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  color: var(--color-sidebar-text);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition:
+    background 0.15s,
+    color 0.15s;
+
+  .nav-icon {
+    display: flex;
+    flex-shrink: 0;
+    opacity: 0.85;
+  }
+
+  &:hover {
+    background: var(--color-sidebar-bg-hover);
+    color: var(--color-sidebar-text-active);
+
+    .nav-icon {
+      opacity: 1;
+    }
+  }
+
+  &.active {
+    background: var(--color-sidebar-bg-active);
+    color: var(--color-sidebar-text-active);
+    font-weight: 600;
+
+    .nav-icon {
+      opacity: 1;
+    }
+  }
+}
+
+.nav-secao-titulo {
+  display: block;
+  margin: 16px 12px 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-sidebar-text);
+  opacity: 0.55;
+}
+
+.nav-item-sm {
+  padding: 8px 12px;
+  font-size: 0.84rem;
+
+  .nav-icon {
+    opacity: 0.6;
+  }
+}
+
+.sidebar-footer {
+  color: var(--color-sidebar-text);
+  opacity: 0.5;
+  font-size: 0.75rem;
+  padding: 12px;
+}

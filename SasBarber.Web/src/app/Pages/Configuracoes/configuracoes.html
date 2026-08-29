@@ -1,0 +1,135 @@
+<div class="page">
+  <a [routerLink]="voltarRoute" class="voltar">
+    <app-icon name="chevron-left" [size]="16" /> Voltar
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1>Configurações</h1>
+      <p>Gerencie seus dados de acesso.</p>
+    </div>
+  </div>
+
+  <div class="settings-grid">
+    @if (currentUser()?.role === 'Admin') {
+      <div class="card settings-card">
+        <h3>Meu Plano</h3>
+        <div class="toggle-row">
+          <div>
+            <span class="toggle-title">Plano do SasBarber</span>
+            <span class="toggle-desc">
+              {{ currentUser()?.filialIntegrationType === 'Externa' ? 'Plano Básico — presença no mapa + visibilidade.' : 'Plano Completo — agenda e gestão completas.' }}
+            </span>
+          </div>
+          <a routerLink="/plano-saas" class="btn btn-secondary btn-sm">Gerenciar</a>
+        </div>
+      </div>
+
+      <div class="card settings-card">
+        <h3>Minha Barbearia</h3>
+        <div class="toggle-row">
+          <div>
+            <span class="toggle-title">Endereço e localização</span>
+            <span class="toggle-desc">Onde sua barbearia aparece pro cliente no mapa.</span>
+          </div>
+          <a routerLink="/minha-barbearia" class="btn btn-secondary btn-sm">Gerenciar</a>
+        </div>
+      </div>
+    }
+
+    <div class="card settings-card">
+      <h3>Aparência</h3>
+      <div class="toggle-row">
+        <div>
+          <span class="toggle-title">Modo escuro</span>
+          <span class="toggle-desc">Ative para usar o tema escuro em toda a plataforma.</span>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" [checked]="themeService.isDark()" (change)="onToggleTheme($event)" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card settings-card">
+      <h3>Meus dados</h3>
+      <div class="toggle-row">
+        <div>
+          <span class="toggle-title">Nome, e-mail e perfil</span>
+          <span class="toggle-desc">Seus dados de cadastro na plataforma.</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="modalDadosAberto.set(true)">Ver</button>
+      </div>
+    </div>
+
+    <div class="card settings-card">
+      <h3>Alterar senha</h3>
+      <div class="toggle-row">
+        <div>
+          <span class="toggle-title">Senha de acesso</span>
+          <span class="toggle-desc">Troque a senha usada pra entrar na plataforma.</span>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="abrirModalSenha()">Alterar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+@if (modalDadosAberto()) {
+  <div class="modal-overlay" (click)="modalDadosAberto.set(false)">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Meus dados</h3>
+        <button class="btn-fechar" (click)="modalDadosAberto.set(false)">✕</button>
+      </div>
+
+      <div class="form-field">
+        <label>Nome</label>
+        <input type="text" [value]="currentUser()?.name" disabled />
+      </div>
+      <div class="form-field">
+        <label>E-mail</label>
+        <input type="text" [value]="currentUser()?.email" disabled />
+      </div>
+      <div class="form-field">
+        <label>Perfil</label>
+        <input type="text" [value]="currentUser()?.role" disabled />
+      </div>
+    </div>
+  </div>
+}
+
+@if (modalSenhaAberto()) {
+  <div class="modal-overlay" (click)="modalSenhaAberto.set(false)">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Alterar senha</h3>
+        <button class="btn-fechar" (click)="modalSenhaAberto.set(false)">✕</button>
+      </div>
+
+      <div class="form-field">
+        <label>Senha atual</label>
+        <input type="password" [(ngModel)]="senhaAtual" />
+      </div>
+      <div class="form-field">
+        <label>Nova senha</label>
+        <input type="password" [(ngModel)]="novaSenha" />
+      </div>
+      <div class="form-field">
+        <label>Confirmar nova senha</label>
+        <input type="password" [(ngModel)]="confirmaSenha" />
+      </div>
+
+      @if (erroSenha()) {
+        <div class="msg-erro">{{ erroSenha() }}</div>
+      }
+      @if (sucessoSenha()) {
+        <div class="msg-sucesso">{{ sucessoSenha() }}</div>
+      }
+
+      <button class="btn btn-primary" style="width: 100%;" [disabled]="salvandoSenha()" (click)="alterarSenha()">
+        {{ salvandoSenha() ? 'Salvando...' : 'Salvar nova senha' }}
+      </button>
+    </div>
+  </div>
+}

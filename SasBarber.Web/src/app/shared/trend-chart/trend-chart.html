@@ -1,0 +1,68 @@
+<div class="trend-chart">
+  <div class="trend-header">
+    <span class="trend-label">{{ rotulo() }}</span>
+    <button type="button" class="link-tabela" (click)="alternarTabela()">
+      {{ mostrarTabela() ? 'Ver gráfico' : 'Ver como tabela' }}
+    </button>
+  </div>
+
+  @if (mostrarTabela()) {
+    <div class="tabela-wrap">
+      <table>
+        <thead>
+          <tr><th>Dia</th><th>Visualizações</th></tr>
+        </thead>
+        <tbody>
+          @for (p of pontos(); track p.dia) {
+            <tr>
+              <td>{{ p.dia | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ p.quantidade }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="svg-wrap">
+      <svg
+        [attr.viewBox]="'0 0 ' + largura + ' ' + altura"
+        preserveAspectRatio="none"
+        (mousemove)="aoMoverMouse($event)"
+        (mouseleave)="aoSairMouse()"
+      >
+        <!-- grade recessiva: topo e linha de base -->
+        <line [attr.x1]="0" [attr.y1]="18" [attr.x2]="largura" [attr.y2]="18" class="grid-line" />
+        <line [attr.x1]="0" [attr.y1]="baselineY" [attr.x2]="largura" [attr.y2]="baselineY" class="grid-line-base" />
+
+        <path [attr.d]="areaPath()" class="area-fill" />
+        <path [attr.d]="linhaPath()" class="linha" />
+
+        @if (indiceHover() !== null && pontoHover()) {
+          <line
+            [attr.x1]="pontoHover()!.x"
+            [attr.y1]="18"
+            [attr.x2]="pontoHover()!.x"
+            [attr.y2]="baselineY"
+            class="crosshair"
+          />
+          <circle [attr.cx]="pontoHover()!.x" [attr.cy]="pontoHover()!.y" r="4" class="ponto-hover" />
+        } @else if (ultimoPonto()) {
+          <circle [attr.cx]="ultimoPonto()!.x" [attr.cy]="ultimoPonto()!.y" r="4" class="ponto-final" />
+        }
+
+        @for (t of ticksData(); track t.dia) {
+          <text [attr.x]="t.x" [attr.y]="altura - 6" class="tick-label" [attr.text-anchor]="$first ? 'start' : $last ? 'end' : 'middle'">
+            {{ t.dia | date: 'dd/MM' }}
+          </text>
+        }
+      </svg>
+
+      @if (pontoHover(); as ph) {
+        <div class="tooltip" [style.left.%]="(ph.x / largura) * 100">
+          <strong>{{ ph.quantidade }}</strong>
+          <span>{{ ph.dia | date: 'dd/MM' }}</span>
+        </div>
+      }
+    </div>
+  }
+</div>

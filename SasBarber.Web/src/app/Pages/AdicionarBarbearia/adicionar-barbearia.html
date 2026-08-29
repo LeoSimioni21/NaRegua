@@ -1,0 +1,125 @@
+<div class="page">
+  <a routerLink="/dashboard" class="voltar">
+    <app-icon name="chevron-left" [size]="16" /> Voltar
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1>Adicionar Barbearia</h1>
+      <p>Cadastre mais uma unidade na sua conta — cada uma com sua própria agenda e equipe.</p>
+    </div>
+  </div>
+
+  <div class="card etapa-card">
+    <h3>Localização</h3>
+    <p class="msg-info">Busque o endereço ou clique/arraste o pino no mapa para marcar exatamente onde fica.</p>
+
+    <div class="busca-endereco">
+      <input
+        type="text"
+        placeholder="Buscar endereço..."
+        [ngModel]="buscaEndereco()"
+        (ngModelChange)="buscaEndereco.set($event)"
+        (keyup.enter)="buscarEndereco()"
+      />
+      <button type="button" class="btn btn-secondary" (click)="buscarEndereco()" [disabled]="buscando()">
+        {{ buscando() ? 'Buscando...' : 'Buscar' }}
+      </button>
+      <button type="button" class="btn btn-ghost" (click)="usarMinhaLocalizacao()">
+        <app-icon name="map-pin" [size]="14" /> Usar minha localização
+      </button>
+    </div>
+
+    @if (resultadosBusca().length > 0) {
+      <ul class="resultados-busca">
+        @for (r of resultadosBusca(); track r.display_name) {
+          <li (click)="escolherResultado(r)">{{ r.display_name }}</li>
+        }
+      </ul>
+    }
+
+    <div class="mapa-canvas" #mapaEl></div>
+  </div>
+
+  <div class="card etapa-card">
+    <h3>Dados da barbearia</h3>
+    <div class="form-field">
+      <label>Nome da barbearia</label>
+      <input type="text" [(ngModel)]="filialName" />
+    </div>
+    <div class="form-field">
+      <label>Endereço</label>
+      <input type="text" [ngModel]="address()" (ngModelChange)="address.set($event)" />
+    </div>
+    <div class="form-field">
+      <label>Telefone</label>
+      <input type="tel" inputmode="numeric" maxlength="11" placeholder="DDD + número" [(ngModel)]="phone" />
+    </div>
+  </div>
+
+  <div class="card etapa-card">
+    <h3>Escolha o plano</h3>
+    <div class="planos-escolha">
+      @for (plano of planos(); track plano.id) {
+        <label class="plano-opcao" [class.selecionado]="planoSaasId() === plano.id">
+          <input type="radio" name="plano" [value]="plano.id" [checked]="planoSaasId() === plano.id" (change)="planoSaasId.set(plano.id)" />
+          <span class="plano-opcao-nome">{{ plano.nome }}</span>
+          <span class="plano-opcao-preco">R$ {{ plano.price.toFixed(2).replace('.', ',') }}<small>/mês</small></span>
+          <span class="plano-opcao-descricao">{{ plano.descricao }}</span>
+        </label>
+      }
+    </div>
+
+    @if (planoSelecionado()?.integrationType === 'Externa') {
+      <div class="form-field" style="margin-top: 12px;">
+        <label>Link para o cliente agendar no seu sistema</label>
+        <input type="url" [(ngModel)]="externalBookingUrl" placeholder="https://..." />
+      </div>
+    }
+  </div>
+
+  <div class="card etapa-card">
+    <h3>Pagamento</h3>
+    <p class="msg-info">
+      O plano é cobrado agora — o número do seu cartão nunca é enviado pros nossos
+      servidores, só um token de uso único gerado pelo Mercado Pago.
+    </p>
+
+    <div class="form-field">
+      <label>Número do cartão</label>
+      <input type="text" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="cc-number" [(ngModel)]="numeroCartao" />
+    </div>
+    <div class="form-field">
+      <label>Nome impresso no cartão</label>
+      <input type="text" autocomplete="cc-name" [(ngModel)]="nomeCartao" />
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label>Mês de validade</label>
+        <input type="text" inputmode="numeric" maxlength="2" placeholder="MM" autocomplete="cc-exp-month" [(ngModel)]="mesValidadeCartao" />
+      </div>
+      <div class="form-field">
+        <label>Ano de validade</label>
+        <input type="text" inputmode="numeric" maxlength="4" placeholder="AAAA" autocomplete="cc-exp-year" [(ngModel)]="anoValidadeCartao" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-field">
+        <label>CVV</label>
+        <input type="text" inputmode="numeric" maxlength="4" autocomplete="cc-csc" [(ngModel)]="cvvCartao" />
+      </div>
+      <div class="form-field">
+        <label>CPF do titular do cartão</label>
+        <input type="text" inputmode="numeric" maxlength="14" autocomplete="off" [(ngModel)]="cpfTitularCartao" />
+      </div>
+    </div>
+  </div>
+
+  @if (erro()) {
+    <div class="msg-erro" style="margin-bottom: 16px;">{{ erro() }}</div>
+  }
+
+  <button class="btn btn-primary btn-salvar" [disabled]="salvando()" (click)="salvar()">
+    {{ salvando() ? 'Cadastrando...' : 'Adicionar barbearia' }}
+  </button>
+</div>

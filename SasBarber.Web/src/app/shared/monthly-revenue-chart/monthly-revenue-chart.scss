@@ -1,0 +1,121 @@
+// Hue dedicado ao gráfico (não reaproveita --color-success-text: aquele token é semântico
+// de "status bom/ruim" em badges, esse aqui é só a identidade da série de faturamento —
+// skill dataviz: status color nunca vira cor de série).
+// Validado com node scripts/validate_palette.js (skill dataviz):
+// light #0f9d58 (surface #ffffff) — ALL CHECKS PASS
+// dark  #16a34a (surface #222224) — ALL CHECKS PASS
+.revenue-chart {
+  --revenue-hue: #0f9d58;
+}
+
+:root[data-theme='dark'] .revenue-chart {
+  --revenue-hue: #16a34a;
+}
+
+.revenue-chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+}
+
+.revenue-chart-subtitle {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.revenue-chart-svg-wrap {
+  position: relative;
+}
+
+.revenue-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  color: var(--revenue-hue);
+  overflow: visible;
+}
+
+.revenue-grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.revenue-axis-label,
+.revenue-x-label {
+  fill: var(--color-text-muted);
+  font-size: 10px;
+}
+
+.revenue-area {
+  fill: url(#revenueGradient);
+  stroke: none;
+}
+
+.revenue-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.revenue-end-dot {
+  fill: currentColor;
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.revenue-crosshair {
+  stroke: var(--color-text-muted);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.revenue-hover-dot {
+  fill: currentColor;
+  stroke: var(--color-surface);
+  stroke-width: 2;
+}
+
+.revenue-hit-area {
+  fill: transparent;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--revenue-hue);
+    outline-offset: -2px;
+  }
+}
+
+.revenue-tooltip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 10px));
+  background: var(--color-text);
+  color: var(--color-surface);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  box-shadow: var(--shadow-lg);
+
+  strong {
+    font-size: 0.85rem;
+  }
+
+  span {
+    opacity: 0.75;
+  }
+}

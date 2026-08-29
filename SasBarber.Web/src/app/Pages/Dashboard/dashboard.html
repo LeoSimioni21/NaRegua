@@ -1,0 +1,358 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Olá, {{ currentUser()?.name ?? 'bem-vindo' }}! 👋</h1>
+      <p>Aqui está o resumo da sua barbearia hoje.</p>
+    </div>
+    <a class="btn btn-primary" routerLink="/agenda">
+      <app-icon name="plus" [size]="16" />
+      Novo agendamento
+    </a>
+  </div>
+
+  @if (carregando()) {
+    <div class="card empty-state">Carregando dados do painel...</div>
+  } @else if (erro()) {
+    <div class="card empty-state">
+      <div class="empty-icon"><app-icon name="cloud-off" [size]="24" /></div>
+      <p>Não foi possível carregar o resumo do painel.</p>
+      <button class="btn btn-secondary btn-sm" style="margin-top: 16px;" (click)="carregarHoje()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (hoje(); as h) {
+    <!-- KPIs de hoje -->
+    <div class="kpi-grid">
+      <div class="kpi-card featured">
+        <div class="kpi-header">
+          <span class="kpi-title">Próximos agendamentos</span>
+          <app-icon name="calendar" [size]="18" />
+        </div>
+        <span class="kpi-value">{{ h.agendamentosHoje }}</span>
+        <span class="kpi-subtext">Agendamentos hoje</span>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-title">Atendidos</span>
+          @if (corBadgePercentual(h.atendimentos.percentualVsAnterior); as cor) {
+            <span class="kpi-badge" [class]="'badge-' + cor">
+              <app-icon name="trending-up" [size]="12" /> {{ h.atendimentos.percentualVsAnterior }}%
+            </span>
+          }
+        </div>
+        <span class="kpi-value">{{ h.atendidosHoje }}</span>
+        <span class="kpi-subtext">Concluídos hoje</span>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-title">Cancelamentos</span>
+          @if (corBadgePercentual(h.cancelamentos.percentualVsAnterior, false); as cor) {
+            <span class="kpi-badge" [class]="'badge-' + cor">
+              <app-icon name="trending-up" [size]="12" /> {{ h.cancelamentos.percentualVsAnterior }}%
+            </span>
+          }
+        </div>
+        <span class="kpi-value">{{ h.cancelamentos.valor }}</span>
+        <span class="kpi-subtext">Hoje</span>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-title">Total de clientes</span>
+          @if (corBadgePercentual(h.clientesNovos.percentualVsAnterior); as cor) {
+            <span class="kpi-badge" [class]="'badge-' + cor">
+              <app-icon name="trending-up" [size]="12" /> {{ h.clientesNovos.percentualVsAnterior }}%
+            </span>
+          }
+        </div>
+        <span class="kpi-value">{{ h.totalClientes }}</span>
+        <span class="kpi-subtext">{{ h.clientesNovos.valor }} novos hoje</span>
+      </div>
+    </div>
+
+    <!-- Gráfico por horário + Fila do dia -->
+    <div class="middle-grid">
+      <div class="card">
+        <div class="card-title-row">
+          <span class="card-title">Agendamentos de hoje, por horário</span>
+        </div>
+
+        @if (agendamentosPorHora().length === 0) {
+          <div class="empty-state">
+            <div class="empty-icon"><app-icon name="inbox" [size]="22" /></div>
+            <p>Nenhum agendamento hoje.</p>
+          </div>
+        } @else {
+          <div class="hora-chart">
+            @for (bloco of agendamentosPorHora(); track bloco.hora) {
+              <div class="hora-bar-col" [title]="bloco.quantidade + ' agendamento(s) às ' + bloco.label">
+                <div class="hora-bar" [style.height.%]="(bloco.quantidade / maxAgendamentosPorHora()) * 100">
+                  @if (bloco.quantidade > 0) {
+                    <span class="hora-bar-valor">{{ bloco.quantidade }}</span>
+                  }
+                </div>
+                <span class="hora-bar-label">{{ bloco.label }}</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <span class="card-title">Fila do dia</span>
+          <a routerLink="/agenda" class="link-action">
+            <app-icon name="chevron-right" [size]="14" />
+          </a>
+        </div>
+
+        @if (h.agendaHoje.length === 0) {
+          <div class="empty-state">
+            <div class="empty-icon"><app-icon name="inbox" [size]="22" /></div>
+            <p>Nenhum agendamento hoje.</p>
+          </div>
+        } @else {
+          <div class="queue-list">
+            @for (item of h.agendaHoje; track item.id) {
+              <div class="queue-item" [class.queue-item-agora]="statusAgenda(item) === 'agora'">
+                <div class="queue-user">
+                  <span class="queue-avatar">{{ item.clientName.slice(0, 2).toUpperCase() }}</span>
+                  <div class="queue-details">
+                    <span class="queue-name">{{ item.clientName }}</span>
+                    <span class="queue-service">{{ item.serviceName }} · {{ item.startTime | date: 'HH:mm' }}</span>
+                  </div>
+                </div>
+                <span class="status-badge" [class]="'status-' + statusAgenda(item)">
+                  @switch (statusAgenda(item)) {
+                    @case ('concluido') { Concluído }
+                    @case ('agora') { Agora }
+                    @case ('cancelado') { Cancelado }
+                    @default { Confirmado }
+                  }
+                </span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Atividade de agendamento -->
+    <div class="card atividade-card">
+      <div class="card-title-row">
+        <span class="card-title">Atividade de hoje</span>
+        <a routerLink="/agenda" class="btn btn-secondary btn-sm">Ver todos</a>
+      </div>
+
+      @if (h.agendaHoje.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon"><app-icon name="inbox" [size]="22" /></div>
+          <p>Nenhum agendamento hoje.</p>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Serviço</th>
+                <th>Profissional</th>
+                <th>Horário</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of h.agendaHoje; track item.id) {
+                <tr>
+                  <td>{{ item.clientName }}</td>
+                  <td>{{ item.serviceName }}</td>
+                  <td>{{ item.barberName }}</td>
+                  <td>{{ item.startTime | date: 'HH:mm' }}</td>
+                  <td><app-status-badge [status]="item.status" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+    @if (!souBarbeiro()) {
+      <div class="card revenue-chart-card">
+        @if (carregandoFaturamentoMensal()) {
+          <p>Carregando faturamento mensal...</p>
+        } @else {
+          <app-monthly-revenue-chart [points]="faturamentoMensal()" />
+        }
+      </div>
+    }
+
+    <div class="footer-note">
+      <span>Atualizado às {{ formatarUltimaAtualizacao() }} · atualiza sozinho a cada 5 minutos.</span>
+      <button type="button" class="link-refresh" [disabled]="atualizando()" (click)="carregarHoje(true)">
+        <app-icon name="refresh-cw" [size]="12" /> {{ atualizando() ? 'Atualizando...' : 'Atualizar agora' }}
+      </button>
+    </div>
+  }
+
+  <div class="page-header analytics-header">
+    <div>
+      <h1>Análise do período</h1>
+      <p>Demanda, entrega, pagamentos e eficácia da equipe, por período.</p>
+    </div>
+  </div>
+
+  <div class="card filters">
+    <div class="form-field">
+      <label>De</label>
+      <input type="date" [ngModel]="filtroDe()" (ngModelChange)="filtroDe.set($event)" />
+    </div>
+    <div class="form-field">
+      <label>Até</label>
+      <input type="date" [ngModel]="filtroAte()" (ngModelChange)="filtroAte.set($event)" />
+    </div>
+    <button class="btn btn-primary btn-sm" (click)="carregarAnalytics()">Filtrar</button>
+    <button class="btn btn-secondary btn-sm" (click)="limparFiltro()">Limpar</button>
+  </div>
+
+  @if (carregandoAnalytics()) {
+    <div class="card empty-state">Carregando indicadores do período...</div>
+  } @else if (erroAnalytics()) {
+    <div class="card empty-state">
+      <div class="empty-icon"><app-icon name="cloud-off" [size]="24" /></div>
+      <p>Não foi possível carregar os indicadores do período.</p>
+      <button class="btn btn-secondary btn-sm" style="margin-top: 16px;" (click)="carregarAnalytics()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (analytics(); as a) {
+    <div class="stats-grid" style="margin-bottom: 24px;">
+      <div class="card stat-card">
+        <span class="stat-icon tone-blue"><app-icon name="calendar" [size]="20" /></span>
+        <div>
+          <span class="stat-value">{{ a.totalAgendamentos }}</span>
+          <span class="stat-label">Agendamentos no período</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="breakdown-grid">
+      <div class="card breakdown-card">
+        <h3>Agendamentos por status</h3>
+        @for (item of a.statusBreakdown; track item.status) {
+          <div class="breakdown-row">
+            <div class="breakdown-row-head">
+              <app-status-badge [status]="item.status" />
+              <span class="breakdown-count">{{ item.count }}</span>
+              <span class="breakdown-pct">{{ item.percentage }}%</span>
+            </div>
+            <div class="breakdown-track">
+              <div class="breakdown-fill" [class]="'status-' + item.status.toLowerCase()" [style.width.%]="item.percentage"></div>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (!souBarbeiro()) {
+        <div class="card breakdown-card">
+          <h3>Pagamentos por forma</h3>
+          @if (a.paymentBreakdown.length === 0) {
+            <div class="empty-state"><p>Nenhum pagamento registrado no período.</p></div>
+          }
+          @for (item of a.paymentBreakdown; track item.label) {
+            <div class="breakdown-row">
+              <div class="breakdown-row-head">
+                <span class="badge" [class]="item.label === 'Pendente' ? 'badge-warning' : 'badge-info'">{{ item.label }}</span>
+                <span class="breakdown-count">{{ item.amount | currency: 'BRL' }}</span>
+                <span class="breakdown-pct">{{ item.percentage }}%</span>
+              </div>
+              <div class="breakdown-track">
+                <div
+                  class="breakdown-fill"
+                  [class]="item.label === 'Pendente' ? 'status-pending' : 'status-confirmed'"
+                  [style.width.%]="item.percentage"
+                ></div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="card table-card">
+      <h3>Desempenho por profissional</h3>
+      <p class="table-card-subtitle">
+        Demanda = agendamentos no período · Entrega = concluídos · Capacidade = horas atendidas · Eficácia = entrega / demanda.
+      </p>
+      @if (a.profissionais.length === 0) {
+        <div class="empty-state"><p>Nenhum profissional com agendamentos no período.</p></div>
+      } @else {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Profissional</th>
+                <th>Demanda</th>
+                <th>Entrega</th>
+                <th>Cancelados</th>
+                <th>Capacidade</th>
+                <th>Eficácia</th>
+                @if (!souBarbeiro()) {
+                  <th>Faturamento</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of a.profissionais; track p.barberId) {
+                <tr>
+                  <td>{{ p.barberName }}</td>
+                  <td>{{ p.demanda }}</td>
+                  <td>{{ p.entrega }}</td>
+                  <td>{{ p.cancelados }}</td>
+                  <td>{{ p.capacidadeHoras }}h</td>
+                  <td>
+                    <span class="badge" [class]="p.eficacia >= 70 ? 'badge-success' : p.eficacia >= 40 ? 'badge-warning' : 'badge-danger'">
+                      {{ p.eficacia }}%
+                    </span>
+                  </td>
+                  @if (!souBarbeiro()) {
+                    <td>{{ p.faturamento | currency: 'BRL' }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+
+    <div class="card critical-card">
+      <h3>Pontos críticos</h3>
+      @if (a.pontosCriticos.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon"><app-icon name="user-check" [size]="22" /></div>
+          <p>Nenhum ponto de atenção no período. 🎉</p>
+        </div>
+      } @else {
+        <div class="critical-list">
+          @for (ponto of a.pontosCriticos; track $index) {
+            <div class="critical-item">
+              <span class="badge badge-danger critical-tag"><app-icon [name]="iconePontoCritico(ponto.tipo)" [size]="12" /> {{ ponto.titulo }}</span>
+              <p>{{ ponto.descricao }}</p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    @if (!souBarbeiro()) {
+      <div class="card abc-card">
+        <h3>Curva ABC de Serviços</h3>
+        <p class="table-card-subtitle">Quais serviços concentram o faturamento pago no período (Pareto 80/95).</p>
+        <app-abc-chart [items]="a.curvaAbc" />
+      </div>
+    }
+  }
+</div>

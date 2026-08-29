@@ -1,0 +1,95 @@
+<div class="page">
+  @if (mostrarVoltar) {
+    <a routerLink="/dashboard" class="voltar">
+      <app-icon name="chevron-left" [size]="16" /> Voltar
+    </a>
+  }
+
+  <div class="page-header">
+    <div>
+      <h1>Visibilidade</h1>
+      <p>Quanta gente o mapa do SasBarber está trazendo pra sua barbearia.</p>
+    </div>
+  </div>
+
+  @if (carregando()) {
+    <div class="card empty-state">Carregando dados de visibilidade...</div>
+  } @else if (erro() || !painel()) {
+    <div class="card empty-state">
+      <div class="empty-icon"><app-icon name="cloud-off" [size]="24" /></div>
+      <p>Não foi possível carregar seus dados de visibilidade.</p>
+    </div>
+  } @else {
+    @let p = painel()!;
+
+    @if (p.integrationType === 'Externa') {
+      <div class="note-plano">
+        <app-icon name="store" [size]="16" />
+        <span>
+          Sua barbearia está no <strong>Plano Básico</strong> — o agendamento acontece no seu
+          próprio sistema. Aqui você acompanha só a demanda que o SasBarber está te trazendo.
+        </span>
+      </div>
+    }
+
+    <div class="kpi-grid">
+      <div class="card kpi-card">
+        <span class="kpi-label">Visualizações (30 dias)</span>
+        <span class="kpi-value">{{ p.visualizacoes30d }}</span>
+      </div>
+
+      @if (p.integrationType === 'Externa') {
+        <div class="card kpi-card">
+          <span class="kpi-label">Cliques pra agendar (30 dias)</span>
+          <span class="kpi-value">{{ p.cliquesAgendarExterno30d }}</span>
+        </div>
+      } @else {
+        <div class="card kpi-card">
+          <span class="kpi-label">Agendamentos gerados (30 dias)</span>
+          <span class="kpi-value">{{ p.agendamentosGerados30d }}</span>
+        </div>
+      }
+
+      <div class="card kpi-card">
+        <span class="kpi-label">Média de visualizações na região</span>
+        <span class="kpi-value">{{ p.mediaVisualizacoesRegiao }}</span>
+        @if (p.mediaVisualizacoesRegiao > 0) {
+          <span
+            class="kpi-comparativo"
+            [class.acima]="p.visualizacoes30d >= p.mediaVisualizacoesRegiao"
+            [class.abaixo]="p.visualizacoes30d < p.mediaVisualizacoesRegiao"
+          >
+            {{ p.visualizacoes30d >= p.mediaVisualizacoesRegiao ? 'Acima' : 'Abaixo' }} da média
+          </span>
+        }
+      </div>
+
+      <div class="card kpi-card">
+        <span class="kpi-label">Barbearias com agenda completa</span>
+        <span class="kpi-value">{{ p.filiaisComPlanoCompleto }}</span>
+      </div>
+    </div>
+
+    <div class="card grafico-card">
+      <app-trend-chart [pontos]="p.serieVisualizacoes" rotulo="Visualizações por dia (últimos 30 dias)" />
+    </div>
+
+    @if (p.agendamentosPerdidosEstimados !== null) {
+      <div class="card oportunidade-card">
+        <span class="oportunidade-icon"><app-icon name="trending-up" [size]="22" /></span>
+        <div>
+          <h3>Você pode estar perdendo clientes</h3>
+          <p>
+            Com base na demanda que sua barbearia recebeu, estimamos que
+            <strong>{{ p.agendamentosPerdidosEstimados }} {{ p.agendamentosPerdidosEstimados === 1 ? 'agendamento' : 'agendamentos' }}</strong>
+            nos últimos 30 dias podem ter sido perdidos por não ter a agenda integrada aqui —
+            o cliente clicou, saiu pro seu site, e não temos como saber se ele voltou.
+          </p>
+          <button type="button" class="btn btn-primary" disabled title="Em breve">
+            Ativar agenda completa (em breve)
+          </button>
+        </div>
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,564 @@
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  &.tone-blue {
+    background: var(--color-info-bg);
+    color: var(--color-info-text);
+  }
+  &.tone-green {
+    background: var(--color-success-bg);
+    color: var(--color-success-text);
+  }
+  &.tone-purple {
+    background: var(--color-primary-50);
+    color: var(--color-primary-600);
+  }
+  &.tone-amber {
+    background: var(--color-warning-bg);
+    color: var(--color-warning-text);
+  }
+  &.tone-danger {
+    background: var(--color-danger-bg);
+    color: var(--color-danger-text);
+  }
+}
+
+.stat-value {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.stat-label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.revenue-chart-card,
+.upcoming-card {
+  padding: 22px 24px;
+}
+
+.revenue-chart-card {
+  margin-bottom: 24px;
+}
+
+.upcoming-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .link-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--color-primary-100);
+    background: var(--color-primary-50);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-primary-500);
+    text-decoration: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+
+    app-icon {
+      display: inline-flex;
+      transition: transform 0.15s ease;
+    }
+
+    &:hover {
+      background: var(--color-primary-100);
+      border-color: var(--color-primary-400);
+
+      app-icon {
+        transform: translateX(2px);
+      }
+    }
+  }
+}
+
+:root[data-theme='dark'] .upcoming-header .link-cta {
+  background: #45464d;
+  border-color: #5a5c65;
+  color: #f2f2f4;
+
+  &:hover {
+    background: #55575f;
+    border-color: #6b6d76;
+  }
+}
+
+.analytics-header {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 18px 22px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+
+  .form-field {
+    margin-bottom: 0;
+    min-width: 160px;
+  }
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.breakdown-card {
+  padding: 22px 24px;
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+  }
+}
+
+.breakdown-row {
+  margin-bottom: 14px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.breakdown-row-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.breakdown-count {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-left: auto;
+}
+
+.breakdown-pct {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  min-width: 40px;
+  text-align: right;
+}
+
+.breakdown-track {
+  background: var(--color-bg);
+  border-radius: 4px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.breakdown-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.2s ease;
+
+  &.status-pending {
+    background: var(--color-warning-text);
+  }
+  &.status-confirmed {
+    background: var(--color-info-text);
+  }
+  &.status-completed {
+    background: var(--color-success-text);
+  }
+  &.status-cancelled {
+    background: var(--color-danger-text);
+  }
+}
+
+.table-card,
+.critical-card,
+.abc-card {
+  padding: 22px 24px;
+  margin-bottom: 24px;
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+}
+
+.table-card-subtitle {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin: 4px 0 16px;
+}
+
+.critical-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.critical-item {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+
+  &:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  p {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin-top: 6px;
+  }
+}
+
+.critical-tag {
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+
+    .form-field {
+      min-width: 0;
+    }
+  }
+}
+
+// ---------- Painel "Hoje" ----------
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.kpi-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  // O primeiro card ("Próximos agendamentos") vem em destaque — fundo escuro sólido,
+  // diferenciando o número mais importante da fila de cards brancos.
+  &.featured {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #fff;
+
+    .kpi-title {
+      color: #94a3b8;
+    }
+    app-icon {
+      color: var(--color-violet-text);
+    }
+  }
+}
+
+.kpi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kpi-title {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.kpi-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+
+  &.badge-positivo {
+    background: var(--color-success-bg);
+    color: var(--color-success-text);
+  }
+  &.badge-negativo {
+    background: var(--color-danger-bg);
+    color: var(--color-danger-text);
+
+    app-icon {
+      transform: rotate(180deg);
+    }
+  }
+}
+
+.kpi-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.kpi-subtext {
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+}
+
+.kpi-card.featured .kpi-subtext {
+  color: #cbd5e1;
+}
+
+.middle-grid {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 18px;
+  margin-bottom: 20px;
+
+  > .card {
+    padding: 22px 24px;
+  }
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.link-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-violet-text);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Gráfico "agendamentos de hoje por horário" — barras simples em CSS, sem lib de gráfico.
+.hora-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 200px;
+  padding-top: 8px;
+}
+
+.hora-bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+}
+
+.hora-bar {
+  width: 100%;
+  max-width: 28px;
+  background: var(--color-violet-text);
+  border-radius: 6px 6px 2px 2px;
+  min-height: 2px;
+  margin-top: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  transition: height 0.2s ease;
+}
+
+.hora-bar-valor {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #fff;
+  margin-top: 2px;
+}
+
+.hora-bar-label {
+  font-size: 0.68rem;
+  color: var(--color-text-muted);
+  margin-top: 6px;
+}
+
+// Fila do dia
+.queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.queue-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+
+  &.queue-item-agora {
+    background: var(--color-violet-bg);
+  }
+}
+
+.queue-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.queue-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-primary-100);
+  color: var(--color-primary-600);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.queue-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.queue-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.queue-service {
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.status-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  &.status-concluido {
+    background: var(--color-success-bg);
+    color: var(--color-success-text);
+  }
+  &.status-agora {
+    background: var(--color-violet-bg);
+    color: var(--color-violet-text);
+  }
+  &.status-cancelado {
+    background: var(--color-danger-bg);
+    color: var(--color-danger-text);
+  }
+  &.status-proximo {
+    background: var(--color-info-bg);
+    color: var(--color-info-text);
+  }
+}
+
+.atividade-card {
+  margin-bottom: 20px;
+}
+
+// Rodapé "atualiza sozinho"
+.footer-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: var(--color-text-subtle);
+  margin: 4px 0 24px;
+}
+
+.link-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: none;
+  color: var(--color-violet-text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+    text-decoration: none;
+  }
+}

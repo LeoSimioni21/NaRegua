@@ -1,0 +1,120 @@
+<div class="page">
+  <a routerLink="/dashboard" class="voltar">
+    <app-icon name="chevron-left" [size]="16" /> Voltar
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1>Serviços</h1>
+      <p>Cadastre os serviços oferecidos pela barbearia.</p>
+    </div>
+    <button class="btn btn-primary" (click)="abrirNovo()">
+      <app-icon name="plus" [size]="16" />
+      Novo serviço
+    </button>
+  </div>
+
+  @if (carregando()) {
+    <div class="card empty-state">Carregando serviços...</div>
+  } @else if (erro()) {
+    <div class="card empty-state">
+      <div class="empty-icon"><app-icon name="cloud-off" [size]="24" /></div>
+      <p>Não foi possível carregar os serviços.</p>
+      <p style="font-size: 0.8rem; margin-top: 6px;">
+        Endpoint <code>GET /services</code> ainda não disponível na API.
+      </p>
+      <button class="btn btn-secondary btn-sm" style="margin-top: 16px;" (click)="carregar()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (servicos().length === 0) {
+    <div class="card empty-state">
+      <div class="empty-icon"><app-icon name="scissors" [size]="22" /></div>
+      <p>Nenhum serviço cadastrado ainda.</p>
+    </div>
+  } @else {
+    <div class="card table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Descrição</th>
+            <th>Duração</th>
+            <th>Preço</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of servicos(); track item.id) {
+            <tr>
+              <td>{{ item.name }}</td>
+              <td>{{ item.description || '—' }}</td>
+              <td>{{ item.durationInMinutes }} min</td>
+              <td>{{ item.price | currency: 'BRL' }}</td>
+              <td>
+                <span class="badge" [class]="item.isActive ? 'badge-success' : 'badge-danger'">
+                  {{ item.isActive ? 'Ativo' : 'Inativo' }}
+                </span>
+              </td>
+              <td>
+                <div class="row-actions">
+                  <button class="btn btn-ghost btn-sm" (click)="abrirEdicao(item)">
+                    <app-icon name="edit" [size]="14" /> Editar
+                  </button>
+                  <button class="btn btn-danger btn-sm" (click)="excluir(item)">
+                    <app-icon name="trash" [size]="14" /> Excluir
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (modalAberto()) {
+  <div class="modal-overlay" (click)="fecharModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editandoId() ? 'Editar serviço' : 'Novo serviço' }}</h3>
+        <button class="btn-fechar" (click)="fecharModal()">✕</button>
+      </div>
+
+      <div class="form-field">
+        <label>Nome</label>
+        <input type="text" [(ngModel)]="form.name" placeholder="Corte de cabelo" />
+      </div>
+
+      <div class="form-field">
+        <label>Descrição</label>
+        <textarea rows="2" [(ngModel)]="form.description" placeholder="Opcional"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label>Preço (R$)</label>
+          <input type="number" min="0" step="0.01" [(ngModel)]="form.price" />
+        </div>
+        <div class="form-field">
+          <label>Duração (min)</label>
+          <input type="number" min="5" step="5" [(ngModel)]="form.durationInMinutes" />
+        </div>
+      </div>
+
+      <div class="form-field checkbox-field">
+        <label><input type="checkbox" [(ngModel)]="form.isActive" /> Serviço ativo</label>
+      </div>
+
+      @if (erroModal()) {
+        <div class="msg-erro">{{ erroModal() }}</div>
+      }
+
+      <button class="btn btn-primary" style="width: 100%;" [disabled]="salvando()" (click)="salvar()">
+        {{ salvando() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </div>
+  </div>
+}

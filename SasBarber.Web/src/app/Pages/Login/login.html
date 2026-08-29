@@ -1,0 +1,228 @@
+<div class="login-page">
+  <div class="form-section">
+    <div class="login-box">
+      <div class="logo-form">
+        <span class="logo-icon"><app-icon name="scissors" [size]="22" /></span>
+        <span class="logo-text">SasBarber</span>
+      </div>
+      <h3 class="title">Faça seu login</h3>
+
+      <div class="input-group">
+        <label>Usuário</label>
+        <input type="text" [(ngModel)]="loginUsuario" placeholder="Digite seu usuário" />
+      </div>
+
+      <div class="input-group">
+        <label>Senha</label>
+        <div class="input-senha">
+          <input
+            [type]="mostrarSenhaLogin ? 'text' : 'password'"
+            [(ngModel)]="loginSenha"
+            placeholder="Sua senha"
+            (keyup.enter)="entrar()"
+          />
+          <button type="button" class="btn-eye" (click)="mostrarSenhaLogin = !mostrarSenhaLogin">
+            <i [class]="mostrarSenhaLogin ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+      </div>
+
+      @if (erroLogin) {
+        <div class="msg-erro">{{ erroLogin }}</div>
+      }
+
+      <div class="options">
+        <label><input type="checkbox" [(ngModel)]="lembrarUsuario" /> Lembrar usuário</label>
+        <a (click)="abrirRecuperacao()">Esqueci minha senha</a>
+      </div>
+
+      <button class="btn-login" (click)="entrar()" [disabled]="carregando">
+        {{ carregando ? 'Entrando...' : 'Entrar' }}
+      </button>
+
+      <div class="cadastro-link">
+        Não tem conta? <a (click)="abrirCadastro()">Solicitar acesso</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="image-section">
+    <div class="logo-verde-container">
+      <span class="logo-icon"><app-icon name="scissors" [size]="40" /></span>
+      <span class="logo-text">SasBarber</span>
+      <span class="logo-tagline">Gestão completa para sua barbearia</span>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Cadastro -->
+@if (mostrarCadastro) {
+  <div class="modal-overlay" (click)="fecharCadastro()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Solicitar Acesso</h3>
+        <button class="btn-fechar" (click)="fecharCadastro()">✕</button>
+      </div>
+      <div class="modal-body">
+        @if (sucessoCadastro) {
+          <div class="msg-sucesso">{{ sucessoCadastro }}</div>
+          <button class="btn-login" (click)="fecharCadastro()">Fechar</button>
+        } @else {
+          <div class="input-group">
+            <label>Nome completo</label>
+            <input type="text" [(ngModel)]="cadastroNome" placeholder="Seu nome completo" />
+          </div>
+          <div class="input-group">
+            <label>E-mail</label>
+            <input type="email" [(ngModel)]="cadastroEmail" placeholder="seu@email.com" />
+          </div>
+          <div class="input-group">
+            <label>CPF</label>
+            <input
+              type="text"
+              [(ngModel)]="cadastroCpf"
+              placeholder="000.000.000-00"
+              maxlength="14"
+            />
+          </div>
+          <div class="input-group">
+            <label>Senha</label>
+            <div class="input-senha">
+              <input
+                [type]="mostrarSenhaCadastro ? 'text' : 'password'"
+                [(ngModel)]="cadastroSenha"
+                placeholder="Crie uma senha"
+              />
+              <button
+                type="button"
+                class="btn-eye"
+                (click)="mostrarSenhaCadastro = !mostrarSenhaCadastro"
+              >
+                <i [class]="mostrarSenhaCadastro ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+              </button>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Confirmar senha</label>
+            <div class="input-senha">
+              <input
+                [type]="mostrarConfirmaSenha ? 'text' : 'password'"
+                [(ngModel)]="cadastroConfirmaSenha"
+                placeholder="Repita a senha"
+              />
+              <button
+                type="button"
+                class="btn-eye"
+                (click)="mostrarConfirmaSenha = !mostrarConfirmaSenha"
+              >
+                <i [class]="mostrarConfirmaSenha ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+              </button>
+            </div>
+          </div>
+          @if (erroCadastro) {
+            <div class="msg-erro">{{ erroCadastro }}</div>
+          }
+          <button class="btn-login" (click)="solicitarCadastro()" [disabled]="carregandoCadastro">
+            {{ carregandoCadastro ? 'Enviando...' : 'Solicitar Acesso' }}
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal Recuperação de Senha -->
+@if (mostrarRecuperacao) {
+  <div class="modal-overlay" (click)="fecharRecuperacao()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Recuperar Senha</h3>
+        <button class="btn-fechar" (click)="fecharRecuperacao()">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Etapa 1: E-mail -->
+        @if (etapaRecuperacao === 'email') {
+          <p style="font-size: 13px; color: #64748b; margin-bottom: 16px">
+            Informe seu e-mail cadastrado. Você receberá um código de 6 dígitos.
+          </p>
+          <div class="input-group">
+            <label>E-mail</label>
+            <input
+              type="email"
+              [(ngModel)]="recuperacaoEmail"
+              placeholder="seu@email.com"
+              (keyup.enter)="enviarEmail()"
+            />
+          </div>
+          @if (erroRecuperacao) {
+            <div class="msg-erro">{{ erroRecuperacao }}</div>
+          }
+          <button class="btn-login" (click)="enviarEmail()" [disabled]="carregandoRecuperacao">
+            {{ carregandoRecuperacao ? 'Enviando...' : 'Enviar Código' }}
+          </button>
+        }
+
+        <!-- Etapa 2: Código + nova senha -->
+        @if (etapaRecuperacao === 'codigo') {
+          <p style="font-size: 13px; color: #64748b; margin-bottom: 16px">
+            Verifique seu e-mail e insira o código de 6 dígitos recebido.
+          </p>
+          <div class="input-group">
+            <label>Código de verificação</label>
+            <input
+              type="text"
+              [(ngModel)]="recuperacaoCodigo"
+              placeholder="000000"
+              maxlength="6"
+              style="letter-spacing: 8px; font-size: 1.2rem; text-align: center"
+            />
+          </div>
+          <div class="input-group">
+            <label>Nova senha</label>
+            <div class="input-senha">
+              <input
+                [type]="mostrarNovaSenha ? 'text' : 'password'"
+                [(ngModel)]="recuperacaoNovaSenha"
+                placeholder="Nova senha"
+              />
+              <button type="button" class="btn-eye" (click)="mostrarNovaSenha = !mostrarNovaSenha">
+                <i [class]="mostrarNovaSenha ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+              </button>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Confirmar nova senha</label>
+            <div class="input-senha">
+              <input
+                [type]="mostrarConfirmaRecuperacao ? 'text' : 'password'"
+                [(ngModel)]="recuperacaoConfirmaSenha"
+                placeholder="Repita a nova senha"
+              />
+              <button
+                type="button"
+                class="btn-eye"
+                (click)="mostrarConfirmaRecuperacao = !mostrarConfirmaRecuperacao"
+              >
+                <i [class]="mostrarConfirmaRecuperacao ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+              </button>
+            </div>
+          </div>
+          @if (erroRecuperacao) {
+            <div class="msg-erro">{{ erroRecuperacao }}</div>
+          }
+          <button class="btn-login" (click)="redefinirSenha()" [disabled]="carregandoRecuperacao">
+            {{ carregandoRecuperacao ? 'Salvando...' : 'Redefinir Senha' }}
+          </button>
+        }
+
+        <!-- Etapa 3: Sucesso -->
+        @if (etapaRecuperacao === 'sucesso') {
+          <div class="msg-sucesso">
+            ✓ Senha redefinida com sucesso! Agora você pode fazer login com sua nova senha.
+          </div>
+          <button class="btn-login" (click)="fecharRecuperacao()">Ir para o login</button>
+        }
+      </div>
+    </div>
+  </div>
+}

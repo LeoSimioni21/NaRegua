@@ -1,0 +1,60 @@
+<div class="page">
+  <a routerLink="/mapa" class="voltar">
+    <app-icon name="chevron-left" [size]="16" /> Voltar ao mapa
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1>Meus Agendamentos</h1>
+      <p>Acompanhe seus horários marcados na barbearia.</p>
+    </div>
+  </div>
+
+  @if (carregando()) {
+    <div class="card empty-state">Carregando seus agendamentos...</div>
+  } @else if (erro()) {
+    <div class="card empty-state">
+      <div class="empty-icon"><app-icon name="cloud-off" [size]="24" /></div>
+      <p>Não foi possível carregar seus agendamentos.</p>
+      <button class="btn btn-secondary btn-sm" style="margin-top: 16px;" (click)="carregar()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (agendamentos().length === 0) {
+    <div class="card empty-state">
+      <div class="empty-icon"><app-icon name="inbox" [size]="22" /></div>
+      <p>Você ainda não tem nenhum agendamento.</p>
+    </div>
+  } @else {
+    <div class="card table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Horário</th>
+            <th>Profissional</th>
+            <th>Serviço</th>
+            <th>Valor</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of agendamentos(); track item.id) {
+            <tr>
+              <td>{{ item.startTime | date: 'dd/MM/yyyy HH:mm' }}</td>
+              <td>{{ item.barberName }}</td>
+              <td>{{ item.serviceName }}</td>
+              <td>{{ item.priceCharged | currency: 'BRL' }}</td>
+              <td><app-status-badge [status]="item.status" /></td>
+              <td>
+                @if (podeCancelar(item)) {
+                  <button class="btn btn-danger btn-sm" (click)="cancelar(item)">Cancelar</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

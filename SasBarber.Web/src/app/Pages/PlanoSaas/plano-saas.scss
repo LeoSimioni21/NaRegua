@@ -1,0 +1,151 @@
+.plano-msg {
+  margin-bottom: 16px;
+}
+
+.status-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.status-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.status-plano {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.status-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
+
+  &[data-status='PendingPayment'],
+  &[data-status='PastDue'] {
+    background: var(--color-warning-bg);
+    color: var(--color-warning-text);
+  }
+
+  &[data-status='Cancelled'] {
+    background: var(--color-danger-bg);
+    color: var(--color-danger-text);
+  }
+}
+
+.cancelar-link {
+  margin-bottom: 20px;
+}
+
+.confirm-cancelamento {
+  padding: 18px 22px;
+  margin-bottom: 20px;
+  border: 1px solid var(--color-danger-text);
+
+  p {
+    color: var(--color-text);
+    margin-bottom: 14px;
+  }
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.planos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.plano-card {
+  position: relative;
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &.plano-atual {
+    border-color: var(--color-primary-500);
+  }
+
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .btn {
+    margin-top: 10px;
+    align-self: flex-start;
+  }
+}
+
+.badge-atual {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-primary-500);
+}
+
+.plano-preco {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+
+  span {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+  }
+}
+
+.plano-descricao {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+}
+
+.cartao-form {
+  padding: 24px 26px;
+  max-width: 480px;
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 6px;
+  }
+}
+
+.cartao-aviso {
+  font-size: 0.8rem;
+  color: var(--color-text-subtle);
+  margin-bottom: 18px;
+}
+
+.cartao-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}

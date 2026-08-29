@@ -1,0 +1,68 @@
+<div class="abc-chart">
+  <div class="abc-header">
+    <div class="abc-legend">
+      <span class="legend-item">
+        <span class="swatch classe-a"></span>
+        Classe A — até 80% do faturamento
+      </span>
+      <span class="legend-item">
+        <span class="swatch classe-b"></span>
+        Classe B — até 95%
+      </span>
+      <span class="legend-item">
+        <span class="swatch classe-c"></span>
+        Classe C — restante
+      </span>
+    </div>
+
+    @if (items().length > 0) {
+      <button class="btn btn-ghost btn-sm" (click)="toggleView()">
+        {{ viewMode() === 'chart' ? 'Ver tabela' : 'Ver gráfico' }}
+      </button>
+    }
+  </div>
+
+  @if (items().length === 0) {
+    <div class="empty-state">
+      <p>Sem faturamento pago no período para montar a curva ABC.</p>
+    </div>
+  } @else if (viewMode() === 'chart') {
+    <div class="abc-bars">
+      @for (item of items(); track item.serviceOfferId) {
+        <div class="abc-row">
+          <span class="abc-row-label" [title]="item.serviceName">{{ item.serviceName }}</span>
+          <div class="abc-row-track">
+            <div class="abc-row-bar" [class]="'classe-' + item.classe.toLowerCase()" [style.width.%]="barWidth(item)"></div>
+          </div>
+          <span class="abc-row-value">{{ item.revenue | currency: 'BRL' }}</span>
+          <span class="abc-row-cumulative">{{ item.cumulativePercentage }}% acum.</span>
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Serviço</th>
+            <th>Faturamento</th>
+            <th>% do total</th>
+            <th>% acumulado</th>
+            <th>Classe</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.serviceOfferId) {
+            <tr>
+              <td>{{ item.serviceName }}</td>
+              <td>{{ item.revenue | currency: 'BRL' }}</td>
+              <td>{{ item.percentageOfTotal }}%</td>
+              <td>{{ item.cumulativePercentage }}%</td>
+              <td><span class="badge-classe" [class]="'classe-' + item.classe.toLowerCase()">{{ item.classe }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

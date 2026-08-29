@@ -1,0 +1,168 @@
+<div class="detalhe-page">
+  <a [routerLink]="voltarRoute()" class="voltar">
+    <app-icon name="chevron-left" [size]="16" /> {{ voltarRoute() === '/mapa' ? 'Voltar ao mapa' : 'Voltar' }}
+  </a>
+
+  @if (carregando()) {
+    <div class="estado-central">Carregando barbearia...</div>
+  } @else if (erro() || !filial()) {
+    <div class="estado-central">
+      <app-icon name="cloud-off" [size]="22" />
+      <p>Não foi possível carregar esta barbearia.</p>
+    </div>
+  } @else {
+    @let f = filial()!;
+
+    <header class="detalhe-header">
+      <span class="detalhe-icon"><app-icon name="store" [size]="24" /></span>
+      <div>
+        <h1>{{ f.name }}</h1>
+        <p>{{ f.address }}</p>
+        @if (f.phone) {
+          <p class="telefone">{{ f.phone }}</p>
+        }
+      </div>
+    </header>
+
+    @if (f.integrationType === 'Externa') {
+      <div class="card confirmacao-card">
+        <app-icon name="store" [size]="28" />
+        <h2>Essa barbearia usa o sistema próprio dela</h2>
+        <p>
+          {{ f.name }} ainda não usa o SasBarber pra agenda — clique abaixo pra agendar direto
+          no site/sistema oficial dela.
+        </p>
+        <a
+          [href]="f.externalBookingUrl"
+          target="_blank"
+          rel="noopener"
+          class="btn btn-primary"
+          (click)="registrarCliqueAgendarExterno()"
+        >
+          Agendar no site da barbearia
+          <app-icon name="chevron-right" [size]="16" />
+        </a>
+      </div>
+    } @else if (agendamentoConfirmado()) {
+      <div class="card confirmacao-card">
+        <app-icon name="scissors" [size]="28" />
+        <h2>Agendamento confirmado!</h2>
+        <p>Seu horário em {{ f.name }} foi reservado com sucesso.</p>
+        <a routerLink="/meus-agendamentos" class="btn btn-primary">Ver meus agendamentos</a>
+      </div>
+    } @else {
+      <div class="card etapa-card">
+        <h3>1. Escolha o serviço</h3>
+        <div class="opcoes-grid">
+          @for (s of f.services; track s.id) {
+            <button
+              type="button"
+              class="opcao-chip"
+              [class.selecionado]="servicoSelecionadoId() === s.id"
+              (click)="selecionarServico(s.id)"
+            >
+              <strong>{{ s.name }}</strong>
+              <span>{{ s.price | currency: 'BRL' }} · {{ s.durationInMinutes }} min</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="card etapa-card">
+        <h3>2. Escolha o profissional</h3>
+        <div class="opcoes-grid">
+          @for (b of f.barbers; track b.id) {
+            <button
+              type="button"
+              class="opcao-chip"
+              [class.selecionado]="barbeiroSelecionadoId() === b.id"
+              (click)="selecionarBarbeiro(b.id)"
+            >
+              <strong>{{ b.name }}</strong>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="card etapa-card">
+        <h3>3. Escolha a data e o horário</h3>
+        <div class="form-field data-field">
+          <label>Data</label>
+          <input type="date" [value]="dataSelecionada()" (change)="mudarData($any($event.target).value)" />
+        </div>
+
+        @if (podeEscolherHorario()) {
+          @if (carregandoHorarios()) {
+            <p class="msg-info">Buscando horários...</p>
+          } @else if (erroHorarios()) {
+            <p class="msg-erro">{{ erroHorarios() }}</p>
+          } @else if (horariosDisponiveis().length === 0) {
+            <p class="msg-info">Nenhum horário disponível nesse dia.</p>
+          } @else {
+            <div class="horarios-grid">
+              @for (h of horariosDisponiveis(); track h) {
+                <button
+                  type="button"
+                  class="opcao-chip horario-chip"
+                  [class.selecionado]="horarioSelecionado() === h"
+                  (click)="selecionarHorario(h)"
+                >
+                  {{ h }}
+                </button>
+              }
+            </div>
+          }
+        } @else {
+          <p class="msg-info">Escolha o serviço e o profissional para ver os horários.</p>
+        }
+      </div>
+
+      @if (planoTemCobertura()) {
+        <div class="card etapa-card plano-card">
+          <label class="plano-toggle">
+            <input type="checkbox" [checked]="usarPlano()" (change)="usarPlano.set($any($event.target).checked)" />
+            <span>
+              Usar meu plano <strong>{{ minhaAssinatura()!.planoNome }}</strong>
+              @if (minhaAssinatura()!.servicosRestantes !== null) {
+                ({{ minhaAssinatura()!.servicosRestantes }} restantes este ciclo)
+              } @else {
+                (ilimitado)
+              }
+            </span>
+          </label>
+        </div>
+      }
+
+      @if (servicoSelecionado()) {
+        <div class="resumo-preco">
+          <span>Valor</span>
+          @if (usarPlano() && planoTemCobertura()) {
+            <strong class="preco-coberto">Coberto pelo plano</strong>
+          } @else {
+            <strong>{{ precoAExibir() | currency: 'BRL' }}</strong>
+          }
+        </div>
+      }
+
+      @if (erroConfirmacao()) {
+        <div class="msg-erro" style="margin-bottom: 16px;">{{ erroConfirmacao() }}</div>
+      }
+
+      <button
+        class="btn btn-primary btn-confirmar"
+        [disabled]="!podeConfirmar() || confirmando()"
+        (click)="confirmarAgendamento()"
+      >
+        {{ confirmando() ? 'Confirmando...' : 'Confirmar agendamento' }}
+      </button>
+    }
+  }
+</div>
+
+@if (mostrarAuthModal()) {
+  <app-auth-modal
+    [papeisPermitidos]="['Client']"
+    (fechar)="mostrarAuthModal.set(false)"
+    (autenticado)="aoAutenticar()"
+  />
+}

@@ -1,0 +1,250 @@
+<div class="page">
+  <a routerLink="/dashboard" class="voltar">
+    <app-icon name="chevron-left" [size]="16" /> Voltar
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1>{{ config.titulo }}</h1>
+      <p>Gerencie os {{ config.titulo.toLowerCase() }} cadastrados na barbearia.</p>
+    </div>
+    <button class="btn btn-primary" (click)="abrirNovo()">
+      <app-icon name="plus" [size]="16" />
+      Novo {{ config.singular.toLowerCase() }}
+    </button>
+  </div>
+
+  @if (carregando()) {
+    <div class="card empty-state">Carregando {{ config.titulo.toLowerCase() }}...</div>
+  } @else if (erro()) {
+    <div class="card empty-state">
+      <div class="empty-icon"><app-icon name="cloud-off" [size]="24" /></div>
+      <p>Não foi possível carregar os dados.</p>
+      <p style="font-size: 0.8rem; margin-top: 6px;">
+        Endpoint <code>GET /user?role={{ config.role }}</code> ainda não disponível na API.
+      </p>
+      <button class="btn btn-secondary btn-sm" style="margin-top: 16px;" (click)="carregar()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (pessoas().length === 0) {
+    <div class="card empty-state">
+      <div class="empty-icon"><app-icon [name]="config.icone" [size]="22" /></div>
+      <p>Nenhum {{ config.singular.toLowerCase() }} cadastrado ainda.</p>
+    </div>
+  } @else {
+    <div class="card table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Nome</th>
+            <th>E-mail</th>
+            @if (ehCliente) {
+              <th>CPF</th>
+              <th>Celular</th>
+            }
+            <th>Desde</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (pessoa of pessoas(); track pessoa.id) {
+            <tr class="row-clickable" (click)="abrirEdicao(pessoa)">
+              <td><span class="avatar-sm">{{ iniciais(pessoa.name) }}</span></td>
+              <td>{{ pessoa.name }}</td>
+              <td>{{ pessoa.email }}</td>
+              @if (ehCliente) {
+                <td>{{ formatarCpf(pessoa.cpf) }}</td>
+                <td>{{ formatarCelular(pessoa.celular) }}</td>
+              }
+              <td>{{ pessoa.createdAt | date: 'dd/MM/yyyy' }}</td>
+              <td>
+                <div class="row-actions" (click)="$event.stopPropagation()">
+                  @if (!ehCliente) {
+                    <button class="btn btn-ghost btn-sm" (click)="abrirHorario(pessoa)">
+                      <app-icon name="clock" [size]="14" /> Horário
+                    </button>
+                  }
+                  <button class="btn btn-ghost btn-sm" (click)="abrirEdicao(pessoa)">
+                    <app-icon name="edit" [size]="14" /> Editar
+                  </button>
+                  <button class="btn btn-danger btn-sm" (click)="excluir(pessoa)">
+                    <app-icon name="trash" [size]="14" /> Excluir
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (modalAberto()) {
+  <div class="modal-overlay" (click)="fecharModal()">
+    <div class="modal-box" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ editandoId() ? 'Editar' : 'Novo' }} {{ config.singular.toLowerCase() }}</h3>
+        <button class="btn-fechar" (click)="fecharModal()">✕</button>
+      </div>
+
+      <div class="form-field">
+        <label>Nome</label>
+        <input type="text" autocomplete="name" [(ngModel)]="form.name" placeholder="Nome completo" />
+      </div>
+
+      <div class="form-field">
+        <label>E-mail</label>
+        <input type="email" autocomplete="email" [(ngModel)]="form.email" placeholder="email@exemplo.com" />
+      </div>
+
+      @if (!editandoId()) {
+        <div class="form-field">
+          <label>Senha inicial</label>
+          <input type="password" autocomplete="new-password" [(ngModel)]="form.password" placeholder="Senha de acesso" />
+        </div>
+      }
+
+      @if (ehCliente) {
+        <div class="form-row">
+          <div class="form-field">
+            <label>CPF</label>
+            <input type="text" autocomplete="off" [(ngModel)]="form.cpf" placeholder="000.000.000-00" maxlength="14" />
+          </div>
+          <div class="form-field">
+            <label>Celular</label>
+            <input type="text" autocomplete="off" [(ngModel)]="form.celular" placeholder="(00) 00000-0000" maxlength="15" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label>CEP</label>
+          <input type="text" autocomplete="off" [(ngModel)]="form.cep" placeholder="00000-000" maxlength="9" />
+        </div>
+      }
+
+      @if (erroModal()) {
+        <div class="msg-erro">{{ erroModal() }}</div>
+      }
+
+      <button class="btn btn-primary" style="width: 100%;" [disabled]="salvando()" (click)="salvar()">
+        {{ salvando() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </div>
+  </div>
+}
+
+@if (horarioModalAberto()) {
+  <div class="modal-overlay" (click)="fecharHorario()">
+    <div class="modal-box modal-box-lg" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Horário de {{ horarioBarbeiro()?.name }}</h3>
+        <button class="btn-fechar" (click)="fecharHorario()">✕</button>
+      </div>
+
+      @if (carregandoHorario()) {
+        <p>Carregando horário...</p>
+      } @else {
+        <div class="grade-semanal">
+          @for (dia of grade(); track dia.valor) {
+            <div class="grade-dia" [class.grade-dia-inativo]="!dia.atende">
+              <label class="grade-dia-check">
+                <input type="checkbox" [checked]="dia.atende" (change)="alternarDia(dia)" />
+                {{ dia.nome }}
+              </label>
+              @if (dia.atende) {
+                <div class="grade-dia-horas">
+                  <input
+                    type="time"
+                    [ngModel]="dia.horaInicio"
+                    (ngModelChange)="atualizarHoraDia(dia, 'horaInicio', $event)"
+                  />
+                  <span>até</span>
+                  <input
+                    type="time"
+                    [ngModel]="dia.horaFim"
+                    (ngModelChange)="atualizarHoraDia(dia, 'horaFim', $event)"
+                  />
+                </div>
+              } @else {
+                <span class="grade-dia-folga">Não atende</span>
+              }
+            </div>
+          }
+        </div>
+
+        @if (erroHorario()) {
+          <div class="msg-erro">{{ erroHorario() }}</div>
+        }
+
+        <button
+          class="btn btn-primary"
+          style="width: 100%; margin-top: 12px;"
+          [disabled]="salvandoHorario()"
+          (click)="salvarGrade()"
+        >
+          {{ salvandoHorario() ? 'Salvando...' : 'Salvar expediente' }}
+        </button>
+
+        <hr class="modal-divisor" />
+
+        <h4>Folgas</h4>
+
+        @if (folgas().length === 0) {
+          <p class="folgas-vazio">Nenhuma folga lançada.</p>
+        } @else {
+          <ul class="folgas-lista">
+            @for (folga of folgas(); track folga.id) {
+              <li>
+                <span>
+                  <strong>{{ formatarDataFolga(folga.data) }}</strong>
+                  @if (folga.motivo) {
+                    — {{ folga.motivo }}
+                  }
+                </span>
+                <button
+                  class="btn btn-ghost btn-sm"
+                  [disabled]="removendoFolgaId() === folga.id"
+                  (click)="removerFolga(folga)"
+                >
+                  <app-icon name="trash" [size]="14" />
+                </button>
+              </li>
+            }
+          </ul>
+        }
+
+        <div class="form-row">
+          <div class="form-field">
+            <label>Nova folga</label>
+            <input
+              type="date"
+              [ngModel]="novaFolgaData()"
+              (ngModelChange)="novaFolgaData.set($event)"
+            />
+          </div>
+          <div class="form-field">
+            <label>Motivo (opcional)</label>
+            <input
+              type="text"
+              [ngModel]="novaFolgaMotivo()"
+              (ngModelChange)="novaFolgaMotivo.set($event)"
+              placeholder="Férias, atestado..."
+            />
+          </div>
+        </div>
+
+        <button
+          class="btn btn-secondary"
+          style="width: 100%;"
+          [disabled]="!novaFolgaData() || salvandoFolga()"
+          (click)="adicionarFolga()"
+        >
+          {{ salvandoFolga() ? 'Lançando...' : 'Lançar folga' }}
+        </button>
+      }
+    </div>
+  </div>
+}

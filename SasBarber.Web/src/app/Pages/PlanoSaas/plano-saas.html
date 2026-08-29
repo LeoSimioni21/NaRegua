@@ -1,0 +1,140 @@
+<div class="page">
+  <a routerLink="/configuracoes" class="voltar">
+    <app-icon name="chevron-left" [size]="16" /> Voltar
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1>Meu Plano</h1>
+      <p>Escolha o plano do SasBarber pra sua barbearia.</p>
+    </div>
+  </div>
+
+  @if (carregando()) {
+    <div class="card empty-state">Carregando planos...</div>
+  } @else if (erro()) {
+    <div class="card empty-state">
+      <div class="empty-icon"><app-icon name="cloud-off" [size]="24" /></div>
+      <p>Não foi possível carregar os planos.</p>
+    </div>
+  } @else {
+    @if (mensagemSucesso()) {
+      <div class="msg-sucesso plano-msg">{{ mensagemSucesso() }}</div>
+    }
+    @if (mensagemErro() && !planoSelecionado()) {
+      <div class="msg-erro plano-msg">{{ mensagemErro() }}</div>
+    }
+
+    @if (assinatura(); as atual) {
+      <div class="card status-card" [class.status-cancelada]="atual.status === 'Cancelled'">
+        <div>
+          <span class="status-label">Plano atual</span>
+          <span class="status-plano">{{ atual.plano.nome }}</span>
+        </div>
+        <div class="status-badge" [attr.data-status]="atual.status">
+          {{
+            atual.status === 'Active' ? 'Ativo' :
+            atual.status === 'PendingPayment' ? 'Aguardando pagamento' :
+            atual.status === 'PastDue' ? 'Pagamento em atraso' : 'Cancelada'
+          }}
+        </div>
+      </div>
+
+      @if (atual.status === 'Active' || atual.status === 'PendingPayment') {
+        @if (confirmandoCancelamento()) {
+          <div class="card confirm-cancelamento">
+            <p>Cancelar agora derruba o acesso ao plano <strong>{{ atual.plano.nome }}</strong> imediatamente.</p>
+            <div class="confirm-actions">
+              <button type="button" class="btn btn-secondary" (click)="confirmandoCancelamento.set(false)" [disabled]="cancelando()">
+                Voltar
+              </button>
+              <button type="button" class="btn btn-danger" (click)="cancelarAssinatura()" [disabled]="cancelando()">
+                {{ cancelando() ? 'Cancelando...' : 'Sim, cancelar assinatura' }}
+              </button>
+            </div>
+          </div>
+        } @else {
+          <button type="button" class="btn btn-ghost btn-sm cancelar-link" (click)="confirmandoCancelamento.set(true)">
+            Cancelar assinatura
+          </button>
+        }
+      }
+    }
+
+    <div class="planos-grid">
+      @for (plano of planos(); track plano.id) {
+        <div class="card plano-card" [class.plano-atual]="ehPlanoAtual(plano)">
+          @if (ehPlanoAtual(plano)) {
+            <span class="badge-atual">Seu plano</span>
+          }
+          <h3>{{ plano.nome }}</h3>
+          <p class="plano-preco">
+            R$ {{ plano.price.toFixed(2).replace('.', ',') }}<span>/mês</span>
+          </p>
+          <p class="plano-descricao">{{ plano.descricao }}</p>
+
+          @if (!ehPlanoAtual(plano) || precisaCompletarPagamento(plano)) {
+            <button type="button" class="btn btn-primary" (click)="escolherPlano(plano)">
+              {{
+                precisaCompletarPagamento(plano) ? 'Completar pagamento' :
+                (assinatura() && assinatura()!.status !== 'Cancelled' ? 'Trocar para este plano' : 'Assinar')
+              }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    @if (planoSelecionado(); as plano) {
+      <div class="card cartao-form">
+        <h3>Dados do cartão — {{ plano.nome }}</h3>
+        <p class="cartao-aviso">O número do seu cartão nunca é enviado pros nossos servidores — só um token de uso único gerado pelo Mercado Pago.</p>
+
+        @if (mensagemErro()) {
+          <div class="msg-erro">{{ mensagemErro() }}</div>
+        }
+
+        <div class="form-field">
+          <label>Número do cartão</label>
+          <input type="text" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" [(ngModel)]="numero" [disabled]="processando()" />
+        </div>
+
+        <div class="form-field">
+          <label>Nome impresso no cartão</label>
+          <input type="text" [(ngModel)]="nomeTitular" [disabled]="processando()" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label>Mês de validade</label>
+            <input type="text" inputmode="numeric" maxlength="2" placeholder="MM" [(ngModel)]="mesValidade" [disabled]="processando()" />
+          </div>
+          <div class="form-field">
+            <label>Ano de validade</label>
+            <input type="text" inputmode="numeric" maxlength="4" placeholder="AAAA" [(ngModel)]="anoValidade" [disabled]="processando()" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label>CVV</label>
+            <input type="text" inputmode="numeric" maxlength="4" [(ngModel)]="cvv" [disabled]="processando()" />
+          </div>
+          <div class="form-field">
+            <label>CPF do titular</label>
+            <input type="text" inputmode="numeric" maxlength="14" [(ngModel)]="cpfTitular" [disabled]="processando()" />
+          </div>
+        </div>
+
+        <div class="cartao-actions">
+          <button type="button" class="btn btn-secondary" (click)="cancelarSelecao()" [disabled]="processando()">
+            Cancelar
+          </button>
+          <button type="button" class="btn btn-primary" (click)="confirmarAssinatura()" [disabled]="processando()">
+            {{ processando() ? 'Processando...' : 'Confirmar assinatura' }}
+          </button>
+        </div>
+      </div>
+    }
+  }
+</div>
